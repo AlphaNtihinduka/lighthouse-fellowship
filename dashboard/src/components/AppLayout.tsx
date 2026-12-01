@@ -17,6 +17,7 @@ export function AppLayout() {
         </div>
         <nav className="sidebar__nav" aria-label="Main">
           <NavLink to="/notes">Sermon notes</NavLink>
+          <NavLink to="/testers">Testers</NavLink>
           <NavLink to="/account">Account</NavLink>
         </nav>
         <div className="sidebar__footer">

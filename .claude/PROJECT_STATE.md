@@ -53,6 +53,10 @@ Next: the user creates the app in Play Console, fills App content, uploads the f
 
 New note → "Import from paper": photos or a PDF of a filled-in sheet go to `POST /api/admin/notes/import`; `ClaudePaperNoteReader` (anthropic-java, `claude-opus-5-5`, effort high, structured output `PaperNote`) reads it; `NoteImportServiceImpl` gives fresh ids, turns >3-word answers into text, marks unreadable blanks "?", and runs `NoteContentValidator`. Nothing is saved; the editor opens the draft with warnings. The dashboard shrinks photos in the browser (EXIF rotation applied, ≤2400 px JPEG). Needs `ANTHROPIC_API_KEY` in the VPS `.env` (503 without it). Not yet tried against the real API: first real run is with the user's key on the Killing Giants photos.
 
+## Tester sign-up and website: built, hosting pending (branch `tester-signup`)
+
+Public form `site/test.html` → `POST /api/testers` (public, 10/hour per IP, honeypot; AGENTS.md allowlist updated with the user's OK) → table `tester_signup` (V2: name optional, email, platform ANDROID/IOS, consent_at, invited_at). Dashboard **Testers** page: filter by device, copy new emails for Play Console / TestFlight, tick Invited, delete. Website `site/` (home, privacy, support, tester form) is static HTML. Hosting: `app.lighthousefellowshipnapoli.org` with HTTPS (the user chose it); DNS is at Wix (A record `app` → VPS IP, asked of the user); waiting on whether ports 80/443 on the shared VPS are already taken, to decide between our own Caddy container and a block in an existing proxy. Play closed-test steps: `docs/runbooks/play-store-internal-testing.md`.
+
 ## Known gaps (not blocking)
 
 * No off-VPS Postgres backup yet (see runbook).

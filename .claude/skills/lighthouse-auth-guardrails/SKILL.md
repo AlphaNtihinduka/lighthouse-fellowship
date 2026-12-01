@@ -31,6 +31,7 @@ Only these are `permitAll`:
 * `GET /api/notes`, `GET /api/notes/latest`, `GET /api/notes/{id}` (published notes only; see [[lighthouse-domain-rules]])
 * `POST /api/visitor-auth/request-code`, `POST /api/visitor-auth/verify`
 * `POST /api/auth/login`
+* `POST /api/testers` (tester sign-up form on the website; rate limited per IP, honeypot; approved 2026-12-01)
 * `GET /actuator/health`
 * `OPTIONS /**` and `/error` (so real error statuses are not turned into 401)
 

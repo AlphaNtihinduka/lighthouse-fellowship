@@ -1,6 +1,8 @@
 # Privacy Policy: Lighthouse Fellowship app
 
-_Last updated: 2 November 2026_
+_Last updated: 1 December 2026_
+
+This text is also published at https://app.lighthousefellowshipnapoli.org/privacy.html (`site/privacy.html`); keep the two in step.
 
 This policy covers the **Lighthouse Fellowship** mobile app (Android and iOS), published for
 Lighthouse Fellowship Napoli (ICF Napoli), Naples, Italy ("we", "the church").
@@ -29,6 +31,17 @@ To show the sermon notes, the app downloads them from the church's server. Like 
 on the internet, each request carries your device's IP address. We use it only to protect the
 server from abuse (limiting how many requests one address can make). It is kept in memory for a
 few minutes, is not written to a database, and is not shared with anyone.
+
+## Testers
+
+If you sign up on the tester page of the app's website, we keep your name (if given), the email of the
+Google account or Apple ID you use on your phone, whether you use Android or iPhone, when you agreed, and when
+we invited you. We use it only to invite you to test the app: Google (Play Store testing) and Apple
+(TestFlight) need your account email to let you install a test version, so we add it to the app's tester list
+there. Legal basis: your consent, which you can withdraw at any time. Only the church's app administrators see
+it; we never sell or share it. We delete it when testing ends, at the latest 3 months after the app is
+published. To see, correct or delete your sign-up, write to info@lighthousefellowshipnapoli.org. You can also
+complain to the Italian data protection authority (Garante per la protezione dei dati personali).
 
 ## Sharing
 

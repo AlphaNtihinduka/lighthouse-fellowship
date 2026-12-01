@@ -38,7 +38,7 @@ Do not add SECRETARY, MEDIA or other admin sub-roles until explicitly requested.
 * Follow the existing backend package structure under `com.lighthousefellowship.backend`: `config`, `controller`, `dto/request`, `dto/response`, `exception` (+ `GlobalExceptionHandler`), `mapper`, `model`, `model/enums`, `repository`, `service`, `service/impl`, `service/support`.
 * Do not create a new architecture unless explicitly asked.
 * Sermon note content is a list of blocks (`HEADING`, `SCRIPTURE`, `PARAGRAPH`, `LIST`, `REFLECTION`) stored as validated JSONB. A blank's answer is 1–3 words. See `docs/PLAN.md` §4 and ADR 0002.
-* Public endpoints are only: published note reads, visitor code request/verify, admin login, health. Everything else requires a JWT with the right role.
+* Public endpoints are only: published note reads, visitor code request/verify, admin login, health, and the tester sign-up form (`POST /api/testers`, rate limited per IP, approved by the user on 2026-12-01). Everything else requires a JWT with the right role.
 * Unpublished notes (`publish_at` null or in the future) must never be returned by a public endpoint.
 * Visitor emails are personal data (GDPR, Italy/EU): collect only email + consent, keep consent timestamp, support delete-my-data (requested in app, admin-approved, purged 30 days after approval: ADR 0004), never log full emails or login codes.
 * Login codes are stored hashed, expire, are single-use and rate-limited.

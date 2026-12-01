@@ -4,6 +4,7 @@ import com.lighthousefellowship.backend.model.AdminUser;
 import com.lighthousefellowship.backend.model.enums.AdminRole;
 import com.lighthousefellowship.backend.repository.AdminUserRepository;
 import com.lighthousefellowship.backend.repository.SermonNoteRepository;
+import com.lighthousefellowship.backend.repository.TesterSignupRepository;
 import com.lighthousefellowship.backend.service.CoverImageStorageService;
 import com.lighthousefellowship.backend.service.JwtService;
 import com.lighthousefellowship.backend.service.PaperNoteReader;
@@ -60,6 +61,9 @@ public abstract class BaseIntegrationTest {
     protected SermonNoteRepository sermonNoteRepository;
 
     @Autowired
+    protected TesterSignupRepository testerSignupRepository;
+
+    @Autowired
     protected AdminUserRepository adminUserRepository;
 
     @Autowired
@@ -78,6 +82,7 @@ public abstract class BaseIntegrationTest {
     void resetState() {
         clock.setInstant(START);
         sermonNoteRepository.deleteAll();
+        testerSignupRepository.deleteAll();
     }
 
     protected AdminUser seedAdmin() {

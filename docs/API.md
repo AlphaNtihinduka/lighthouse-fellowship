@@ -162,6 +162,24 @@ The published note with the most recent Sunday ("this Sunday's note"). Same body
 
 Errors: `404` (missing or not published), `400` (id is not a UUID).
 
+### `POST /api/testers` → `202`
+
+The tester sign-up form on the website (`site/test.html`). Rate limited: 10 per hour per IP (`429` after).
+
+```json
+{ "name": "Maria", "email": "maria.rossi@gmail.com", "platform": "ANDROID", "consent": true, "website": "" }
+```
+
+* `name` optional (max 120). `email` required: the Google account (Android) or Apple ID (iOS) the tester
+  installs with; trimmed and lowercased. `platform`: `ANDROID` or `IOS`. `consent` must be `true`.
+* `website` is a honeypot: the form hides it; if it is filled in, the answer is the same `202` and nothing is
+  stored.
+* Signing up again with the same email and platform updates the first sign-up (name, consent time). The answer
+  is always the same, so the form cannot reveal who signed up.
+
+Response `202`: `{ "message": "Thank you! We will send you an invitation to test the app." }`
+Errors: `400` (missing or invalid field, consent not given), `429`.
+
 ### `GET /actuator/health`
 
 `{"groups":["liveness","readiness"],"status":"UP"}`. Used by the Docker healthcheck and the deploy.
@@ -350,6 +368,26 @@ Response `200`:
 
 Errors: `400` (no file, more than 4, not a photo or PDF, photo over 5 MB), `413` (request over 10 MB),
 `502` (the sheet could not be read; try again or with clearer photos), `503` (not set up on this server).
+
+### `GET /api/admin/testers`
+
+Every tester sign-up, newest first:
+
+```json
+[
+  { "id": "…", "name": "Maria", "email": "maria.rossi@gmail.com", "platform": "ANDROID",
+    "consentAt": "2026-12-01T10:00:00Z", "invitedAt": null, "createdAt": "2026-12-01T10:00:00Z" }
+]
+```
+
+### `PATCH /api/admin/testers/{id}/invited`
+
+`{ "invited": true }` sets `invitedAt` to now (the email was added to the store's tester list); `false` clears
+it. Returns the sign-up. `404` if missing.
+
+### `DELETE /api/admin/testers/{id}` → `204`
+
+Deletes the sign-up for good (end of testing, or the tester asked). `404` if missing.
 
 ### `PATCH /api/admin/notes/{id}/publish`
 

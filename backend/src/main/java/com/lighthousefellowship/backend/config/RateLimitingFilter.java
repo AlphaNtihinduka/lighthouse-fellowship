@@ -32,7 +32,8 @@ import java.util.concurrent.ConcurrentHashMap;
 /**
  * Rate limits the endpoints where a guess is cheap for an attacker (rate-limiting-and-abuse-guard):
  * admin login per IP and, independently, per email, so rotating IPs still hits the
- * per-email bucket; and password change per IP. Phase 5 adds the visitor code endpoints.
+ * per-email bucket; password change per IP; and the public tester sign-up form per IP.
+ * Phase 5 adds the visitor code endpoints.
  * Public note reads are not limited: every phone in church reads on Sunday morning,
  * many of them behind one Wi-Fi IP.
  *
@@ -46,6 +47,7 @@ public class RateLimitingFilter extends OncePerRequestFilter {
 
     static final String LOGIN_PATH = "/api/auth/login";
     static final String CHANGE_PASSWORD_PATH = "/api/admin/account/password";
+    static final String TESTER_SIGNUP_PATH = "/api/testers";
 
     static final int LOGIN_IP_CAPACITY = 10;
     static final Duration LOGIN_IP_PERIOD = Duration.ofMinutes(1);
@@ -53,6 +55,8 @@ public class RateLimitingFilter extends OncePerRequestFilter {
     static final Duration LOGIN_EMAIL_PERIOD = Duration.ofMinutes(15);
     static final int CHANGE_PASSWORD_IP_CAPACITY = 10;
     static final Duration CHANGE_PASSWORD_IP_PERIOD = Duration.ofMinutes(15);
+    static final int TESTER_SIGNUP_IP_CAPACITY = 10;
+    static final Duration TESTER_SIGNUP_IP_PERIOD = Duration.ofHours(1);
 
     private final JsonMapper jsonMapper;
     private final boolean trustForwardedHeaders;
@@ -60,6 +64,7 @@ public class RateLimitingFilter extends OncePerRequestFilter {
     private final Map<String, Bucket> loginIpBuckets = new ConcurrentHashMap<>();
     private final Map<String, Bucket> loginEmailBuckets = new ConcurrentHashMap<>();
     private final Map<String, Bucket> changePasswordIpBuckets = new ConcurrentHashMap<>();
+    private final Map<String, Bucket> testerSignupIpBuckets = new ConcurrentHashMap<>();
 
     public RateLimitingFilter(
             JsonMapper jsonMapper,
@@ -82,6 +87,16 @@ public class RateLimitingFilter extends OncePerRequestFilter {
         if (isPatch && CHANGE_PASSWORD_PATH.equals(path)) {
             Bucket ipBucket = changePasswordIpBuckets.computeIfAbsent(clientIp(request),
                     key -> newBucket(CHANGE_PASSWORD_IP_CAPACITY, CHANGE_PASSWORD_IP_PERIOD));
+            if (!tryConsume(ipBucket, response, path, "ip")) {
+                return;
+            }
+            filterChain.doFilter(request, response);
+            return;
+        }
+
+        if (isPost && TESTER_SIGNUP_PATH.equals(path)) {
+            Bucket ipBucket = testerSignupIpBuckets.computeIfAbsent(clientIp(request),
+                    key -> newBucket(TESTER_SIGNUP_IP_CAPACITY, TESTER_SIGNUP_IP_PERIOD));
             if (!tryConsume(ipBucket, response, path, "ip")) {
                 return;
             }

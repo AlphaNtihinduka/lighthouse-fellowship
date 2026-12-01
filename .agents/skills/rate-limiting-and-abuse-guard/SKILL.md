@@ -14,6 +14,7 @@ Built in phase 1: `config/RateLimitingFilter` (plain `bucket4j-core`, in-memory 
 | `POST /api/auth/login` | per IP and per normalized email, checked independently | Password guessing; rotating IPs still hits the per-email bucket |
 | `POST /api/visitor-auth/request-code` | per normalized email and per IP | Each call sends an email: costs money, can spam a stranger's inbox, and can burn the sending domain's reputation |
 | `POST /api/visitor-auth/verify` | per IP, plus an attempt cap on the code itself | A 6-digit code has only a million values |
+| `POST /api/testers` | per IP, 10/hour, plus a honeypot field | Public form that stores an email; stops a script filling the tester list |
 | `GET /api/notes*` | none needed at first; keep them cheap | Public, read by every app on Sunday morning |
 
 Starting numbers (tune later): login 10/min per IP and 5/15 min per email; request-code 3/15 min and 10/day per email, 20/hour per IP; verify 10/15 min per IP.

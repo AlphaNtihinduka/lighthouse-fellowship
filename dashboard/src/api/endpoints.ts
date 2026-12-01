@@ -1,11 +1,12 @@
 import { apiRequest } from './client'
-import type { AdminAccount, AdminNote, AdminNoteSummary, AuthResponse, NoteImport, NoteInput } from './types'
+import type { AdminAccount, AdminNote, AdminNoteSummary, AuthResponse, NoteImport, NoteInput, TesterSignup } from './types'
 
 export const queryKeys = {
   account: ['admin-account'] as const,
   notes: (year: number, month: number) => ['admin-notes', year, month] as const,
   allNotes: ['admin-notes'] as const,
   note: (id: string) => ['admin-note', id] as const,
+  testers: ['admin-testers'] as const,
 }
 
 export function login(email: string, password: string) {
@@ -74,4 +75,19 @@ export function importFromPaper(files: { blob: Blob; name: string }[]) {
   const form = new FormData()
   for (const file of files) form.append('files', file.blob, file.name)
   return apiRequest<NoteImport>('/api/admin/notes/import', { method: 'POST', body: form })
+}
+
+export function listTesters() {
+  return apiRequest<TesterSignup[]>('/api/admin/testers')
+}
+
+export function setTesterInvited(id: string, invited: boolean) {
+  return apiRequest<TesterSignup>(`/api/admin/testers/${encodeURIComponent(id)}/invited`, {
+    method: 'PATCH',
+    body: { invited },
+  })
+}
+
+export function deleteTester(id: string) {
+  return apiRequest<void>(`/api/admin/testers/${encodeURIComponent(id)}`, { method: 'DELETE' })
 }
