@@ -77,13 +77,15 @@ jobs:
 
       # The VPS copy of docker-compose.yml is never edited by hand; every deploy
       # replaces it, so compose changes (env vars, limits) actually take effect.
-      - name: Copy docker-compose.yml to the VPS
+      # site/ is the static website, served by the host Nginx from $DEPLOY_DIR/site
+      # (docs/runbooks/website-hosting.md).
+      - name: Copy docker-compose.yml and the website to the VPS
         uses: appleboy/scp-action@v1.0.0
         with:
           host: ${{ secrets.VPS_HOST }}
           username: ${{ secrets.VPS_USER }}
           key: ${{ secrets.VPS_SSH_KEY }}
-          source: docker-compose.yml
+          source: docker-compose.yml,site
           target: ${{ env.DEPLOY_DIR }}
 
       - name: Pull and restart

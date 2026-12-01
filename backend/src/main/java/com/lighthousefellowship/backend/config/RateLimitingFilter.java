@@ -23,6 +23,7 @@ import java.io.BufferedReader;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.InputStreamReader;
+import java.net.InetAddress;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.util.Locale;
@@ -128,21 +129,34 @@ public class RateLimitingFilter extends OncePerRequestFilter {
         filterChain.doFilter(cachedRequest, response);
     }
 
-    // Before phase 6 clients connect straight to the container and could forge these
-    // headers to pick their own bucket, so they are trusted only once the host Nginx
-    // sets them (app.rate-limit.trust-forwarded-headers=true).
+    // Requests through the host Nginx (lighthousenapolifellowship.com) arrive from the
+    // Docker bridge, so the real client is in the headers Nginx sets. The API port is
+    // also reachable directly (test builds), where a client could forge those headers to
+    // pick its own bucket; so they are trusted only when the feature is on
+    // (app.rate-limit.trust-forwarded-headers) AND the request comes from a private or
+    // loopback address, i.e. from Nginx on the same machine.
     private String clientIp(HttpServletRequest request) {
-        if (trustForwardedHeaders) {
-            String forwardedFor = request.getHeader("X-Forwarded-For");
-            if (forwardedFor != null && !forwardedFor.isBlank()) {
-                return forwardedFor.split(",")[0].strip();
-            }
+        String peer = request.getRemoteAddr();
+        if (trustForwardedHeaders && isProxyAddress(peer)) {
             String realIp = request.getHeader("X-Real-IP");
             if (realIp != null && !realIp.isBlank()) {
                 return realIp.strip();
             }
+            String forwardedFor = request.getHeader("X-Forwarded-For");
+            if (forwardedFor != null && !forwardedFor.isBlank()) {
+                return forwardedFor.split(",")[0].strip();
+            }
         }
-        return request.getRemoteAddr();
+        return peer;
+    }
+
+    private static boolean isProxyAddress(String address) {
+        try {
+            InetAddress inet = InetAddress.ofLiteral(address);
+            return inet.isLoopbackAddress() || inet.isSiteLocalAddress();
+        } catch (IllegalArgumentException exception) {
+            return false;
+        }
     }
 
     private String extractEmail(byte[] body) {
