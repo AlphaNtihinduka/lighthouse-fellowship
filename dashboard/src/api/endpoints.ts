@@ -1,5 +1,5 @@
 import { apiRequest } from './client'
-import type { AdminAccount, AdminNote, AdminNoteSummary, AuthResponse, NoteInput } from './types'
+import type { AdminAccount, AdminNote, AdminNoteSummary, AuthResponse, NoteImport, NoteInput } from './types'
 
 export const queryKeys = {
   account: ['admin-account'] as const,
@@ -66,4 +66,12 @@ export function uploadCoverImage(id: string, file: File) {
     method: 'POST',
     body: form,
   })
+}
+
+// Photos or a PDF of a filled-in sheet → a draft (nothing is saved). Claude reads it on
+// the server, which can take a minute or two.
+export function importFromPaper(files: { blob: Blob; name: string }[]) {
+  const form = new FormData()
+  for (const file of files) form.append('files', file.blob, file.name)
+  return apiRequest<NoteImport>('/api/admin/notes/import', { method: 'POST', body: form })
 }

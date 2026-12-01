@@ -3,7 +3,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { useBlocker, useNavigate } from 'react-router'
 import { ApiError } from '../../api/client'
 import { createNote, queryKeys, updateNote } from '../../api/endpoints'
-import type { AdminNote, BlockType, NoteBlock } from '../../api/types'
+import type { AdminNote, BlockType, NoteBlock, NoteImport } from '../../api/types'
 import { BlockEditor } from './BlockEditor'
 import { CoverImageField } from './CoverImageField'
 import {
@@ -11,6 +11,7 @@ import {
   blockIdInServerMessage,
   collectIds,
   DEFAULT_PREACHER,
+  draftFromImport,
   draftFromNote,
   draftToInput,
   emptyBlock,
@@ -20,6 +21,7 @@ import {
   type NoteDraft,
 } from './noteDraft'
 import { NotePreview } from './NotePreview'
+import { PaperImportField } from './PaperImportField'
 import { PublishPanel } from './PublishPanel'
 
 const BLOCK_TYPES: BlockType[] = ['HEADING', 'SCRIPTURE', 'PARAGRAPH', 'LIST', 'REFLECTION']
@@ -41,6 +43,7 @@ export function NoteEditor({ note: initialNote, initialDraft }: Props) {
   const [savedSnapshot, setSavedSnapshot] = useState(() => (initialNote ? snapshot(initialDraft) : ''))
   const [problems, setProblems] = useState<DraftProblem[]>([])
   const [showProblems, setShowProblems] = useState(false)
+  const [importWarnings, setImportWarnings] = useState<string[]>([])
   const dragIndex = useRef<number | null>(null)
   // Set just before the editor navigates itself (new note saved → its own URL), when
   // the "unsaved" state from the last render is already out of date.
@@ -124,6 +127,17 @@ export function NoteEditor({ note: initialNote, initialDraft }: Props) {
       return { ...current, blocks }
     })
 
+  const applyImport = (imported: NoteImport) => {
+    const hasWork = draft.title.trim() !== '' || draft.blocks.length > 0
+    if (hasWork && !window.confirm('Replace what you have typed with the imported sheet?')) return
+    const next = draftFromImport(imported, draft)
+    for (const id of collectIds(next.blocks)) usedIds.current.add(id)
+    setDraft(next)
+    setImportWarnings(imported.warnings)
+    setProblems([])
+    setShowProblems(false)
+  }
+
   const addBlock = (type: BlockType) =>
     setDraft((current) => ({ ...current, blocks: [...current.blocks, emptyBlock(type, takeId('b'))] }))
 
@@ -147,6 +161,18 @@ export function NoteEditor({ note: initialNote, initialDraft }: Props) {
       )}
 
       <div className="editor__main">
+        {!note && <PaperImportField onImported={applyImport} />}
+        {importWarnings.length > 0 && (
+          <div className="alert alert--warning" role="status">
+            <strong>Check before saving:</strong>
+            <ul>
+              {importWarnings.map((warning) => (
+                <li key={warning}>{warning}</li>
+              ))}
+            </ul>
+          </div>
+        )}
+
         <section className="card">
           <div className="field">
             <label htmlFor="title">Title</label>

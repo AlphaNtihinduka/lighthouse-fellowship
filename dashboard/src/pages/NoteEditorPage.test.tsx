@@ -1,8 +1,13 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { describe, expect, it } from 'vitest'
-import type { AdminNote, NoteInput } from '../api/types'
+import { describe, expect, it, vi } from 'vitest'
+import type { AdminNote, NoteImport, NoteInput } from '../api/types'
 import { mockApi, renderApp, signedIn } from '../test/renderApp'
+
+// jsdom has no canvas or createImageBitmap; the photo is passed through unchanged.
+vi.mock('../features/notes-editor/shrinkPhoto', () => ({
+  shrinkPhoto: async (file: File) => ({ blob: file, name: file.name }),
+}))
 
 const savedNote = (input: NoteInput, overrides: Partial<AdminNote> = {}): AdminNote => ({
   id: 'note-1',
@@ -240,5 +245,67 @@ describe('NoteEditorPage, existing note', () => {
     await screen.findByText('All changes saved')
     const body = JSON.parse(String(calls.find((call) => call.init.method === 'PUT')!.init.body)) as NoteInput
     expect(body.blocks[0]).toEqual({ id: 'b1', type: 'PARAGRAPH', align: 'CENTER', segments: [{ text: 'not if we face giants.' }] })
+  })
+})
+
+describe('NoteEditorPage, import from paper', () => {
+  it('fills a new note from the sheet and shows what to check', async () => {
+    signedIn()
+    const imported: NoteImport = {
+      title: 'Killing Giants',
+      sermonDate: null,
+      preacherName: 'Pastor Joe Benecasa',
+      blocks: [
+        {
+          id: 'b-imported01',
+          type: 'PARAGRAPH',
+          align: 'LEFT',
+          segments: [{ text: 'David was ' }, { blankId: 'k-imported01', answer: 'not afraid' }],
+        },
+      ],
+      warnings: ['No sermon date was found. Pick the Sunday before saving.'],
+    }
+    const calls = mockApi((url, init) => {
+      if (url.pathname === '/api/admin/notes/import' && init.method === 'POST') return { status: 200, body: imported }
+      return { status: 200, body: [] }
+    })
+    renderApp('/notes/new?date=2026-09-13')
+
+    const photo = new File([new Uint8Array([0xff, 0xd8, 0xff])], 'front.jpg', { type: 'image/jpeg' })
+    await userEvent.upload(await screen.findByLabelText('Photos or PDF of the sermon sheet'), photo)
+
+    expect(await screen.findByLabelText('Title')).toHaveValue('Killing Giants')
+    // No date on the sheet: the Sunday the editor was opened for is kept.
+    expect(screen.getByLabelText('Sunday')).toHaveValue('2026-09-13')
+    expect(screen.getByText('not afraid')).toHaveClass('blank-chip__answer')
+    expect(screen.getByText('No sermon date was found. Pick the Sunday before saving.')).toBeInTheDocument()
+
+    const upload = calls.find((call) => call.url.pathname === '/api/admin/notes/import')
+    expect(upload).toBeDefined()
+    expect((upload!.init.body as FormData).getAll('files')).toHaveLength(1)
+  })
+
+  it('shows the server message when the import is not set up', async () => {
+    signedIn()
+    mockApi((url) =>
+      url.pathname === '/api/admin/notes/import'
+        ? { status: 503, body: { status: 503, message: 'Import from paper is not set up on this server' } }
+        : { status: 200, body: [] },
+    )
+    renderApp('/notes/new?date=2026-09-13')
+
+    const photo = new File([new Uint8Array([0xff, 0xd8, 0xff])], 'front.jpg', { type: 'image/jpeg' })
+    await userEvent.upload(await screen.findByLabelText('Photos or PDF of the sermon sheet'), photo)
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('Import from paper is not set up on this server')
+  })
+
+  it('is not offered on a saved note', async () => {
+    signedIn()
+    mockApi((url) => (url.pathname === '/api/admin/notes/note-1' ? { status: 200, body: existing } : { status: 200, body: [] }))
+    renderApp('/notes/note-1')
+
+    expect(await screen.findByLabelText('Title')).toHaveValue('Killing Giants')
+    expect(screen.queryByLabelText('Photos or PDF of the sermon sheet')).toBeNull()
   })
 })

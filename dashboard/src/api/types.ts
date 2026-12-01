@@ -56,6 +56,16 @@ export type NoteInput = {
   blocks: NoteBlock[]
 }
 
+// Answer of POST /api/admin/notes/import: a draft read from a paper sheet, not saved.
+// sermonDate and preacherName are null when the sheet had none (or not a Sunday).
+export type NoteImport = {
+  title: string
+  sermonDate: string | null
+  preacherName: string | null
+  blocks: NoteBlock[]
+  warnings: string[]
+}
+
 export type ApiErrorBody = {
   timestamp: string
   status: number
