@@ -123,6 +123,37 @@ a {
   color: var(--color-navy);
 }
 
+.password-input {
+  position: relative;
+  display: grid;
+}
+
+.password-input input {
+  padding-right: 2.8em;
+}
+
+.password-input__toggle {
+  position: absolute;
+  top: 50%;
+  right: 0.35em;
+  transform: translateY(-50%);
+  display: grid;
+  place-items: center;
+  width: 2.2em;
+  height: 2.2em;
+  padding: 0;
+  border: none;
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--color-muted);
+  cursor: pointer;
+}
+
+.password-input__toggle:hover,
+.password-input__toggle:focus-visible {
+  color: var(--color-navy);
+}
+
 .field input:focus {
   border-color: var(--color-navy-soft);
 }

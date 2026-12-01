@@ -3,6 +3,7 @@ import { useState, type FormEvent } from 'react'
 import { changePassword } from '../api/endpoints'
 import { useAuth } from '../auth/AuthContext'
 import { MIN_PASSWORD, passwordProblem } from '../auth/passwordRules'
+import { PasswordInput } from './PasswordInput'
 
 // Used on the Account page and on the first sign-in with a temporary password.
 export function ChangePasswordForm({ currentLabel = 'Current password' }: { currentLabel?: string }) {
@@ -46,9 +47,8 @@ export function ChangePasswordForm({ currentLabel = 'Current password' }: { curr
       )}
       <div className="field">
         <label htmlFor="current-password">{currentLabel}</label>
-        <input
+        <PasswordInput
           id="current-password"
-          type="password"
           autoComplete="current-password"
           value={currentPassword}
           onChange={(event) => setCurrentPassword(event.target.value)}
@@ -56,9 +56,8 @@ export function ChangePasswordForm({ currentLabel = 'Current password' }: { curr
       </div>
       <div className="field">
         <label htmlFor="new-password">New password</label>
-        <input
+        <PasswordInput
           id="new-password"
-          type="password"
           autoComplete="new-password"
           value={newPassword}
           onChange={(event) => setNewPassword(event.target.value)}
@@ -67,9 +66,8 @@ export function ChangePasswordForm({ currentLabel = 'Current password' }: { curr
       </div>
       <div className="field">
         <label htmlFor="confirm-password">Repeat new password</label>
-        <input
+        <PasswordInput
           id="confirm-password"
-          type="password"
           autoComplete="new-password"
           value={confirmation}
           onChange={(event) => setConfirmation(event.target.value)}

@@ -70,4 +70,20 @@ describe('safeNextPath', () => {
     expect(safeNextPath('https://evil.example')).toBe('/notes')
     expect(safeNextPath(null)).toBe('/notes')
   })
+
+  it('shows and hides the password with the eye button', async () => {
+    mockApi(() => ({ status: 200, body: [] }))
+    renderApp('/login')
+
+    const password = await screen.findByLabelText('Password')
+    await userEvent.type(password, 'secret-password')
+    expect(password).toHaveAttribute('type', 'password')
+
+    await userEvent.click(screen.getByRole('button', { name: 'Show password' }))
+    expect(password).toHaveAttribute('type', 'text')
+    expect(password).toHaveValue('secret-password')
+
+    await userEvent.click(screen.getByRole('button', { name: 'Hide password' }))
+    expect(password).toHaveAttribute('type', 'password')
+  })
 })

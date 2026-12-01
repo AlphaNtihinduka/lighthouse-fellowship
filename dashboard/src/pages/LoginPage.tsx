@@ -3,6 +3,7 @@ import { Navigate, useNavigate, useSearchParams } from 'react-router'
 import { ApiError } from '../api/client'
 import { useAuth } from '../auth/AuthContext'
 import { safeNextPath } from '../auth/safeNextPath'
+import { PasswordInput } from '../components/PasswordInput'
 
 export function LoginPage() {
   const { session, signIn } = useAuth()
@@ -57,9 +58,8 @@ export function LoginPage() {
         </div>
         <div className="field">
           <label htmlFor="password">Password</label>
-          <input
+          <PasswordInput
             id="password"
-            type="password"
             autoComplete="current-password"
             required
             value={password}
