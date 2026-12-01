@@ -45,7 +45,7 @@ Secrets: `DOCKER_USERNAME`, `DOCKER_PASSWORD` (the access token), `VPS_HOST`, `V
 (same values SponsorDirect uses are fine if that user can run `docker`).
 
 Variables: `DEPLOY_ENABLED` = `true` (until it is set, the Deploy workflow is skipped and CI stays green) and
-`DASHBOARD_API_URL` = `http://<VPS_IP>:8099`, the API address baked into the dashboard build.
+`DASHBOARD_API_URL` = the API address baked into the dashboard build: `https://lighthousenapolifellowship.com` since the dashboard moved to `https://dashboard.lighthousenapolifellowship.com` (`website-hosting.md`).
 
 ## 5. Firewall
 
