@@ -44,7 +44,7 @@ Every error has the same shape:
 | 409 | Another note already exists for that Sunday |
 | 413 | Uploaded file over 10 MB |
 | 429 | Too many attempts; `Retry-After` header gives the seconds to wait |
-| 502 | Cloudinary upload failed, or the import from paper could not read the sheet |
+| 502 | The import from paper could not read the sheet |
 | 503 | Import from paper is not set up (no `ANTHROPIC_API_KEY`) or the key was rejected |
 
 ## Sermon note content (`blocks`)
@@ -133,7 +133,7 @@ Published note summaries, newest Sunday first, for the year → month → Sunday
     "id": "325417ef-e713-4cea-a372-f453cc9cd671",
     "title": "Killing Giants",
     "sermonDate": "2026-09-13",
-    "coverImageUrl": "https://res.cloudinary.com/<cloud>/image/upload/v1/lighthouse-fellowship/covers/325417ef-...-1a2b3c4d.jpg",
+    "coverImageUrl": "/api/notes/325417ef-.../cover?v=1a2b3c4d",
     "contentVersion": 1
   }
 ]
@@ -179,6 +179,13 @@ The tester sign-up form on the website (`site/test.html`). Rate limited: 10 per 
 
 Response `202`: `{ "message": "Thank you! We will send you an invitation to test the app." }`
 Errors: `400` (missing or invalid field, consent not given), `429`.
+
+### `GET /api/notes/{id}/cover`
+
+The cover image of a **published** note (`404` otherwise), as `image/jpeg`, `image/png` or `image/webp`.
+`coverImageUrl` in the note responses is this path with a version (`/api/notes/{id}/cover?v=…`); clients add
+their API address in front. `Cache-Control: public, max-age=31536000, immutable`: a new upload changes the
+version, so the old URL can be cached forever.
 
 ### `GET /actuator/health`
 
@@ -328,7 +335,8 @@ their copy. Errors: `404`.
 ### `POST /api/admin/notes/{id}/cover-image`
 
 `multipart/form-data` with one part named `file`: a JPEG, PNG or WebP image (checked by content, not by
-file name), at most 10 MB. Uploaded to Cloudinary; the previous cover is deleted. Bumps `contentVersion`.
+file name), at most 2 MB (the dashboard shrinks photos first). Stored in the database, replacing the previous
+cover. Bumps `contentVersion`, and `coverImageUrl` gets a new `?v=` so phones load the new picture.
 
 ```
 curl -X POST http://<VPS_IP>:8099/api/admin/notes/<id>/cover-image \
@@ -336,7 +344,12 @@ curl -X POST http://<VPS_IP>:8099/api/admin/notes/<id>/cover-image \
 ```
 
 Response: the full admin view with the new `coverImageUrl`.
-Errors: `400` (no file, not an image), `404`, `413` (over 10 MB), `502` (Cloudinary failed; try again).
+Errors: `400` (no file, not an image, over 2 MB), `404`, `413` (request over 10 MB).
+
+### `GET /api/admin/notes/{id}/cover`
+
+The cover image bytes of any note, drafts included (the dashboard shows it with the admin token).
+`404` if the note or its cover is missing.
 
 ### `POST /api/admin/notes/import`
 

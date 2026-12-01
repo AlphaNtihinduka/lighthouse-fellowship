@@ -16,7 +16,7 @@ export function PaperImportField({ onImported }: { onImported: (imported: NoteIm
       if (files.some((file) => file.type === 'application/pdf' && file.size > MAX_PDF_BYTES)) {
         throw new Error('The PDF is larger than 9 MB. Try photos of the pages instead.')
       }
-      return importFromPaper(await Promise.all(files.map(shrinkPhoto)))
+      return importFromPaper(await Promise.all(files.map((file) => shrinkPhoto(file))))
     },
     onSuccess: onImported,
   })

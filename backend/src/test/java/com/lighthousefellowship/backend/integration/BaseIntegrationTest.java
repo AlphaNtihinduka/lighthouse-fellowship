@@ -3,9 +3,9 @@ package com.lighthousefellowship.backend.integration;
 import com.lighthousefellowship.backend.model.AdminUser;
 import com.lighthousefellowship.backend.model.enums.AdminRole;
 import com.lighthousefellowship.backend.repository.AdminUserRepository;
+import com.lighthousefellowship.backend.repository.SermonNoteCoverRepository;
 import com.lighthousefellowship.backend.repository.SermonNoteRepository;
 import com.lighthousefellowship.backend.repository.TesterSignupRepository;
-import com.lighthousefellowship.backend.service.CoverImageStorageService;
 import com.lighthousefellowship.backend.service.JwtService;
 import com.lighthousefellowship.backend.service.PaperNoteReader;
 import com.lighthousefellowship.backend.support.MutableClock;
@@ -29,8 +29,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 /**
  * Every integration test shares one Spring context and one PostgreSQL 17 container,
  * migrated by the real Flyway scripts (never H2: JSONB and CHECK constraints must
- * behave like production). Cloudinary and the Claude paper reader are mocked; the
- * clock is movable.
+ * behave like production). The Claude paper reader is mocked; the clock is movable.
  */
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -72,8 +71,8 @@ public abstract class BaseIntegrationTest {
     @Autowired
     protected JwtService jwtService;
 
-    @MockitoBean
-    protected CoverImageStorageService coverImageStorageService;
+    @Autowired
+    protected SermonNoteCoverRepository sermonNoteCoverRepository;
 
     @MockitoBean
     protected PaperNoteReader paperNoteReader;

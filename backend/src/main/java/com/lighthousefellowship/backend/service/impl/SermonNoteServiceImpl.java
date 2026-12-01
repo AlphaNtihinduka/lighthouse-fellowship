@@ -18,6 +18,7 @@ import com.lighthousefellowship.backend.repository.SermonNoteSummaryView;
 import com.lighthousefellowship.backend.service.CoverImageStorageService;
 import com.lighthousefellowship.backend.service.SermonNoteService;
 import com.lighthousefellowship.backend.service.support.AdminPrincipal;
+import com.lighthousefellowship.backend.service.support.CoverImage;
 import com.lighthousefellowship.backend.service.support.NoteContentValidator;
 import com.lighthousefellowship.backend.service.support.StoredImage;
 import lombok.AllArgsConstructor;
@@ -41,6 +42,8 @@ import java.util.UUID;
 @AllArgsConstructor
 @Slf4j
 public class SermonNoteServiceImpl implements SermonNoteService {
+
+    static final int MAX_COVER_BYTES = 2 * 1024 * 1024;
 
     public static final String DEFAULT_PREACHER = "Pastor Joe Benecasa";
 
@@ -160,8 +163,8 @@ public class SermonNoteServiceImpl implements SermonNoteService {
         deleteCoverAfterCommit(note.getCoverImagePublicId());
     }
 
-    // Not @Transactional as a whole: the Cloudinary upload is slow and must not hold
-    // a database transaction open. The note is checked first so a bad id never uploads.
+    // The image is stored first (its own transaction), then the note gets the new URL.
+    // The note is checked first so a bad id never stores anything.
     @Override
     public AdminSermonNoteResponseDTO uploadCoverImage(UUID id, MultipartFile file) {
         loadNote(id);
@@ -182,6 +185,14 @@ public class SermonNoteServiceImpl implements SermonNoteService {
             coverImageStorageService.delete(previousPublicId);
         }
         return toResponse(saved);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public CoverImage getCoverImage(UUID id) {
+        SermonNote note = loadNote(id);
+        return coverImageStorageService.load(note.getCoverImagePublicId())
+                .orElseThrow(() -> new SermonNoteNotFoundException(id));
     }
 
     @Override
@@ -240,8 +251,8 @@ public class SermonNoteServiceImpl implements SermonNoteService {
         return preacherName == null || preacherName.isBlank() ? DEFAULT_PREACHER : preacherName.strip();
     }
 
-    // Only remove the image from Cloudinary once the row is really gone; if the
-    // delete rolls back, the note must keep a working cover.
+    // Only remove the image once the row is really gone; if the delete rolls back,
+    // the note must keep a working cover. (The database also cascades the delete.)
     private void deleteCoverAfterCommit(String publicId) {
         if (publicId == null) {
             return;
@@ -271,6 +282,10 @@ public class SermonNoteServiceImpl implements SermonNoteService {
         }
         if (!isJpeg(bytes) && !isPng(bytes) && !isWebp(bytes)) {
             throw new CoverImageValidationException("The cover image must be a JPEG, PNG or WebP file");
+        }
+        // Stored in the database: the dashboard shrinks pictures well below this.
+        if (bytes.length > MAX_COVER_BYTES) {
+            throw new CoverImageValidationException("The cover image must be at most 2 MB");
         }
         return bytes;
     }

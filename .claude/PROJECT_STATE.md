@@ -19,9 +19,8 @@ Three empty projects building in CI, 22 skills, AGENTS.md, ADRs 0001–0004.
 Live at `http://187.127.77.125:8099` (health UP, admin login verified). Deploys run automatically after green CI on `main` (`DEPLOY_ENABLED=true`, GitHub Actions deploy key in `VPS_SSH_KEY`, authorized for root on the VPS). Contract: `docs/API.md`; setup and rollback: `docs/runbooks/vps-first-deploy.md`.
 
 * Flyway V1: `admin_user`, `sermon_note` (visitor tables come in phase 5).
-* Admin auth (own JWT key/audience, `token_version`), seeder; note CRUD, validated JSONB content, publish/schedule/unpublish, Cloudinary cover upload; public reads filter `publish_at <= now`; login rate limit; request ids.
+* Admin auth (own JWT key/audience, `token_version`), seeder; note CRUD, validated JSONB content, publish/schedule/unpublish, cover upload (stored in PostgreSQL since 2026-12-01); public reads filter `publish_at <= now`; login rate limit; request ids.
 * VPS `.env` at `/opt/lighthouse-fellowship/.env` (root-only), secrets generated on the server. Admin: `ntihindukaalpha@yahoo.com`, password = `ADMIN_SEED_PASSWORD` there.
-* **Covers are off**: `CLOUDINARY_URL` is a placeholder, so cover upload returns 502 until a real URL is set and the backend restarted.
 
 Follow-ups for the user: change the seed admin password; save the VPS `.env` in a password manager; rotate the Docker Hub token (it was pasted in chat) and update `DOCKER_PASSWORD`.
 
@@ -57,11 +56,13 @@ New note → "Import from paper": photos or a PDF of a filled-in sheet go to `PO
 
 Public form `site/test.html` → `POST /api/testers` (public, 10/hour per IP, honeypot; AGENTS.md allowlist updated with the user's OK) → table `tester_signup` (V2: name optional, email, platform ANDROID/IOS, consent_at, invited_at). Dashboard **Testers** page: filter by device, copy new emails for Play Console / TestFlight, tick Invited, delete. Website `site/` (home, privacy, support, tester form) is static HTML. Hosting: `https://lighthousenapolifellowship.com` (the user's own domain, chosen 2026-12-01; contact email stays info@lighthousefellowshipnapoli.org). DNS is at Hostinger (parked: A `@` and `www` must point to the VPS IP, asked of the user). DNS done (A @ → VPS). The VPS host Nginx (Ubuntu, certbot) already owns 80/443, so the site is one more server block there (`deploy/nginx/lighthousenapolifellowship.com.conf`, root `/opt/lighthouse-fellowship/site` copied by each deploy, `/api/` → 127.0.0.1:8099); one-time setup by the user: `docs/runbooks/website-hosting.md`. Play closed-test steps: `docs/runbooks/play-store-internal-testing.md`.
 
-## Super admin and admin accounts: built (branch `super-admin`)
+## Super admin and admin accounts: merged (#17)
 
 V3 migration: role SUPER_ADMIN, `must_change_password`. Super admin from `.env` (`SUPER_ADMIN_*`, falls back to `ADMIN_SEED_*`, so the existing VPS admin becomes the super admin on the next start). Super admin creates admins (random temporary password shown once), resets passwords, removes admins (dashboard **Admins** page). A temporary password must be changed before anything else: enforced by authorities (`ROLE_PASSWORD_CHANGE_REQUIRED`) and by the dashboard's forced "choose a password" screen.
 
-Next requested by the user (2026-12-01): cover images stored in the database instead of Cloudinary; store builds pointed at `https://lighthousenapolifellowship.com`.
+## Covers in the database, HTTPS store builds: built (branch `covers-in-database`)
+
+V4: `sermon_note_cover` (bytea, one per note, cascade). `DatabaseCoverImageStorageService` replaces Cloudinary (dependency, config and env removed). `coverImageUrl` is now a path `/api/notes/{id}/cover?v=…`: public endpoint serves published notes only (immutable cache), admin endpoint serves drafts; the app prefixes its API address (`apiAssetUrl`), the dashboard fetches with the token (`useCoverImage`) and shrinks uploads to 1200 px. `eas.json`: `store-test` and `production` call `https://lighthousenapolifellowship.com` with cleartext off; only `preview` (test APK) keeps HTTP to the IP. iOS `usesNonExemptEncryption: false`.
 
 ## Known gaps (not blocking)
 

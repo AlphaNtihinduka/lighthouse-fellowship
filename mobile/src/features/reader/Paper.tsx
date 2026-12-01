@@ -1,6 +1,7 @@
 import { Image } from 'expo-image'
 import { memo } from 'react'
 import { StyleSheet, Text, View, type TextLayoutEvent } from 'react-native'
+import { apiAssetUrl } from '../../api/client'
 import type { Segment } from '../../api/types'
 import { colors, fonts } from '../../theme'
 import { paperDateLabel } from '../archive/groupNotes'
@@ -20,7 +21,7 @@ export function PaperHeader({ title, coverImageUrl, continued }: { title: string
     <View style={styles.header}>
       <View style={styles.headerTop}>
         {coverImageUrl ? (
-          <Image style={styles.cover} source={coverImageUrl} contentFit="cover" cachePolicy="disk" />
+          <Image style={styles.cover} source={apiAssetUrl(coverImageUrl)} contentFit="cover" cachePolicy="disk" />
         ) : (
           <View style={[styles.cover, styles.coverEmpty]} />
         )}

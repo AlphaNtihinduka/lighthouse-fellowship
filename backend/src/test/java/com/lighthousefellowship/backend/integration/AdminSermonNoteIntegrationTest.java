@@ -29,6 +29,8 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.request;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -265,51 +267,74 @@ class AdminSermonNoteIntegrationTest extends BaseIntegrationTest {
                 .andExpect(status().isNotFound());
     }
 
-    // ---- Cover image ----
+    // ---- Cover image (stored in the database) ----
 
     @Test
-    void coverUploadStoresTheUrlAndReplacesTheOldImage() throws Exception {
+    void aCoverIsStoredServedAndRemovedWithTheNote() throws Exception {
         String id = createNote(KILLING_GIANTS);
-        when(coverImageStorageService.upload(any(), eq(UUID.fromString(id))))
-                .thenReturn(new StoredImage("https://res.cloudinary.com/demo/first.png", "covers/first"))
-                .thenReturn(new StoredImage("https://res.cloudinary.com/demo/second.png", "covers/second"));
-
         MockMultipartFile file = new MockMultipartFile("file", "cover.png", "image/png", PNG);
-        mockMvc.perform(multipart("/api/admin/notes/" + id + "/cover-image").file(file)
-                        .header("Authorization", adminToken()))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.coverImageUrl").value("https://res.cloudinary.com/demo/first.png"))
-                .andExpect(jsonPath("$.contentVersion").value(2));
 
+        String first = jsonMapper.readTree(mockMvc.perform(multipart("/api/admin/notes/" + id + "/cover-image").file(file)
+                                .header("Authorization", adminToken()))
+                        .andExpect(status().isOk())
+                        .andExpect(jsonPath("$.contentVersion").value(2))
+                        .andReturn().getResponse().getContentAsString())
+                .get("coverImageUrl").asString();
+        assertThat(first).startsWith("/api/notes/" + id + "/cover?v=");
+
+        // The dashboard sees the cover of a draft; the public endpoint does not.
+        mockMvc.perform(get("/api/admin/notes/" + id + "/cover").header("Authorization", adminToken()))
+                .andExpect(status().isOk())
+                .andExpect(header().string("Content-Type", "image/png"))
+                .andExpect(content().bytes(PNG));
+        mockMvc.perform(get("/api/notes/" + id + "/cover")).andExpect(status().isNotFound());
+
+        mockMvc.perform(patch("/api/admin/notes/" + id + "/publish").header("Authorization", adminToken()))
+                .andExpect(status().isOk());
+        mockMvc.perform(get(first))
+                .andExpect(status().isOk())
+                .andExpect(header().string("Content-Type", "image/png"))
+                .andExpect(header().string("Cache-Control", containsString("immutable")))
+                .andExpect(content().bytes(PNG));
+
+        // A new upload replaces the image and changes the URL, so phones load the new one.
         mockMvc.perform(multipart("/api/admin/notes/" + id + "/cover-image").file(file)
                         .header("Authorization", adminToken()))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.coverImageUrl").value("https://res.cloudinary.com/demo/second.png"));
-        verify(coverImageStorageService).delete("covers/first");
+                .andExpect(jsonPath("$.coverImageUrl").value(org.hamcrest.Matchers.not(first)));
+        assertThat(sermonNoteCoverRepository.count()).isEqualTo(1);
 
         mockMvc.perform(delete("/api/admin/notes/" + id).header("Authorization", adminToken()))
                 .andExpect(status().isNoContent());
-        verify(coverImageStorageService).delete("covers/second");
+        assertThat(sermonNoteCoverRepository.count()).isZero();
     }
 
     @Test
-    void coverUploadRejectsAFileThatIsNotAnImage() throws Exception {
+    void coverUploadRejectsAFileThatIsNotAnImageOrTooBig() throws Exception {
         String id = createNote(KILLING_GIANTS);
         MockMultipartFile fake = new MockMultipartFile("file", "cover.png", "image/png", "<html>".getBytes());
-
         mockMvc.perform(multipart("/api/admin/notes/" + id + "/cover-image").file(fake)
                         .header("Authorization", adminToken()))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.message").value("The cover image must be a JPEG, PNG or WebP file"));
-        verify(coverImageStorageService, never()).upload(any(), any());
+
+        byte[] big = new byte[2 * 1024 * 1024 + 1];
+        System.arraycopy(PNG, 0, big, 0, PNG.length);
+        mockMvc.perform(multipart("/api/admin/notes/" + id + "/cover-image")
+                        .file(new MockMultipartFile("file", "big.png", "image/png", big))
+                        .header("Authorization", adminToken()))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message").value("The cover image must be at most 2 MB"));
+
+        assertThat(sermonNoteCoverRepository.count()).isZero();
     }
 
     @Test
-    void coverUploadForAMissingNoteDoesNotUpload() throws Exception {
+    void coverUploadForAMissingNoteStoresNothing() throws Exception {
         MockMultipartFile file = new MockMultipartFile("file", "cover.png", "image/png", PNG);
         mockMvc.perform(multipart("/api/admin/notes/" + UUID.randomUUID() + "/cover-image").file(file)
                         .header("Authorization", adminToken()))
                 .andExpect(status().isNotFound());
-        verify(coverImageStorageService, never()).upload(any(), any());
+        assertThat(sermonNoteCoverRepository.count()).isZero();
     }
 }

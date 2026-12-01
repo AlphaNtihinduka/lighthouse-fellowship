@@ -12,6 +12,9 @@ import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.lighthousefellowship.backend.service.CoverImageStorageService;
+import com.lighthousefellowship.backend.service.support.CoverImage;
+
 import java.time.Clock;
 import java.time.Instant;
 import java.time.LocalDate;
@@ -30,6 +33,7 @@ public class PublicSermonNoteServiceImpl implements PublicSermonNoteService {
 
     private final SermonNoteRepository sermonNoteRepository;
     private final SermonNoteMapper sermonNoteMapper;
+    private final CoverImageStorageService coverImageStorageService;
     private final Clock clock;
 
     @Override
@@ -55,6 +59,14 @@ public class PublicSermonNoteServiceImpl implements PublicSermonNoteService {
         return sermonNoteRepository.findFirstByPublishAtLessThanEqualOrderBySermonDateDesc(Instant.now(clock))
                 .map(sermonNoteMapper::toPublicResponse)
                 .orElseThrow(() -> new SermonNoteNotFoundException());
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public CoverImage getPublishedCoverImage(UUID id) {
+        return sermonNoteRepository.findByIdAndPublishAtLessThanEqual(id, Instant.now(clock))
+                .flatMap(note -> coverImageStorageService.load(note.getCoverImagePublicId()))
+                .orElseThrow(() -> new SermonNoteNotFoundException(id));
     }
 
     @Override

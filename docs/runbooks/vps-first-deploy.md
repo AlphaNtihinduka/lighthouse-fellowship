@@ -24,7 +24,6 @@ chmod 600 .env
 
 * `POSTGRES_PASSWORD`, `JWT_ADMIN_SECRET`: `openssl rand -base64 48` each.
 * `SUPER_ADMIN_EMAIL` / `SUPER_ADMIN_PASSWORD` / `SUPER_ADMIN_DISPLAY_NAME`: the super admin's login (at least 12 characters). The super admin adds the other admins in the dashboard (**Admins**). An older `.env` with `ADMIN_SEED_*` still works: that account becomes the super admin.
-* `CLOUDINARY_URL`: from the Cloudinary console (*API environment variable*).
 * `ANTHROPIC_API_KEY` (optional, turns on *Import from paper*): platform.claude.com → API Keys → Create key,
   with a monthly spend limit set under Limits. Add it to an existing server with
   `nano /opt/lighthouse-fellowship/.env`, then `cd /opt/lighthouse-fellowship && docker compose up -d backend`.

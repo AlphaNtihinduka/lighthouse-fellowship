@@ -7,6 +7,8 @@ import com.lighthousefellowship.backend.dto.response.AdminSermonNoteSummaryRespo
 import com.lighthousefellowship.backend.service.support.AdminPrincipal;
 import org.springframework.web.multipart.MultipartFile;
 
+import com.lighthousefellowship.backend.service.support.CoverImage;
+
 import java.util.List;
 import java.util.UUID;
 
@@ -24,6 +26,9 @@ public interface SermonNoteService {
     void deleteNote(UUID id);
 
     AdminSermonNoteResponseDTO uploadCoverImage(UUID id, MultipartFile file);
+
+    // Any status: the dashboard shows the cover of drafts too.
+    CoverImage getCoverImage(UUID id);
 
     AdminSermonNoteResponseDTO publishNote(UUID id, PublishSermonNoteRequestDTO request);
 

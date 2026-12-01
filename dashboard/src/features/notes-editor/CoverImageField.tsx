@@ -1,17 +1,30 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { queryKeys, uploadCoverImage } from '../../api/endpoints'
 import type { AdminNote } from '../../api/types'
+import { shrinkPhoto } from './shrinkPhoto'
 
-const MAX_BYTES = 10 * 1024 * 1024
+// Covers are shown small (a thumbnail on the paper and on the app's cards).
+const COVER_MAX_EDGE = 1200
+const MAX_BYTES = 2 * 1024 * 1024
 
-// Uploads go dashboard → backend → Cloudinary; no Cloudinary key is in the browser.
-export function CoverImageField({ note, onSaved }: { note: AdminNote | null; onSaved: (note: AdminNote) => void }) {
+// Covers are stored in the database. The picture is shrunk in the browser first, so a
+// phone photo of several MB becomes a small JPEG.
+export function CoverImageField({
+  note,
+  coverUrl,
+  onSaved,
+}: {
+  note: AdminNote | null
+  coverUrl: string | null
+  onSaved: (note: AdminNote) => void
+}) {
   const queryClient = useQueryClient()
   const upload = useMutation({
-    mutationFn: (file: File) => {
+    mutationFn: async (file: File) => {
       if (!note) throw new Error('Save the note first.')
-      if (file.size > MAX_BYTES) throw new Error('The image is larger than 10 MB.')
-      return uploadCoverImage(note.id, file)
+      const { blob, name } = await shrinkPhoto(file, COVER_MAX_EDGE)
+      if (blob.size > MAX_BYTES) throw new Error('The picture is still larger than 2 MB. Try another one.')
+      return uploadCoverImage(note.id, new File([blob], name, { type: blob.type || file.type }))
     },
     onSuccess: (updated) => {
       queryClient.setQueryData(queryKeys.note(updated.id), updated)
@@ -23,7 +36,7 @@ export function CoverImageField({ note, onSaved }: { note: AdminNote | null; onS
   return (
     <div className="field">
       <label htmlFor="cover">Cover picture</label>
-      {note?.coverImageUrl && <img className="cover-thumb" src={note.coverImageUrl} alt="Current cover" />}
+      {coverUrl && <img className="cover-thumb" src={coverUrl} alt="Current cover" />}
       {note ? (
         <input
           id="cover"
@@ -45,7 +58,7 @@ export function CoverImageField({ note, onSaved }: { note: AdminNote | null; onS
           {upload.error.message}
         </span>
       )}
-      <span className="field__hint">JPEG, PNG or WebP, up to 10 MB.</span>
+      <span className="field__hint">JPEG, PNG or WebP. Large photos are made smaller automatically.</span>
     </div>
   )
 }

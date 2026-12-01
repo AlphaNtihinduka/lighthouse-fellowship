@@ -31,10 +31,12 @@ type RequestOptions = {
   body?: unknown
   // false for the login call: a 401 there means a wrong password, not an expired session.
   authenticated?: boolean
+  // true for binary answers (cover images): the body is returned as a Blob.
+  blob?: boolean
 }
 
 export async function apiRequest<T>(path: string, options: RequestOptions = {}): Promise<T> {
-  const { method = 'GET', body, authenticated = true } = options
+  const { method = 'GET', body, authenticated = true, blob = false } = options
   const headers: Record<string, string> = { Accept: 'application/json' }
 
   const token = authenticated ? tokenStorage.load()?.token : undefined
@@ -68,6 +70,9 @@ export async function apiRequest<T>(path: string, options: RequestOptions = {}):
 
   if (response.status === 204) {
     return undefined as T
+  }
+  if (blob) {
+    return (await response.blob()) as T
   }
   return (await response.json()) as T
 }

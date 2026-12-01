@@ -11,7 +11,7 @@ Root package `com.lighthousefellowship.backend`:
 
 | Package | Holds |
 |---|---|
-| `config` | `SecurityConfig`, `JwtAuthenticationFilter`, `CorsConfig`, `ClockConfig`, `CloudinaryConfig`, `AdminSeeder`, `RateLimitingFilter`, JSON entry point / access-denied handlers |
+| `config` | `SecurityConfig`, `JwtAuthenticationFilter`, `CorsConfig`, `ClockConfig`, `AdminSeeder`, `RateLimitingFilter`, JSON entry point / access-denied handlers |
 | `controller` | `@RestController` classes, thin: validate, take the principal, call the service, return `ResponseEntity` |
 | `dto/request` | `...RequestDTO` classes with Jakarta validation |
 | `dto/response` | `...ResponseDTO` classes, plus `ApiErrorResponse` (record) |
@@ -70,7 +70,7 @@ Do not add new top-level packages or a different architecture unless asked.
 4. Add bean validation on request DTOs and domain checks in the service (Sunday date, publish rules, content validator).
 5. Add the SecurityConfig matcher with the right role and scope `/api/me` queries by the principal's visitor ID ([[lighthouse-auth-guardrails]]).
 6. Add specific exceptions and map them in `GlobalExceptionHandler`.
-7. Add env vars to `.env.example` and Compose if needed ([[secrets-and-config-management]]); Cloudinary credentials stay server-side only.
+7. Add env vars to `.env.example` and Compose if needed ([[secrets-and-config-management]]).
 8. Write tests per [[lighthouse-testing-review]]: unit tests for services and the validator, MockMvc role matrix, unpublished-note leakage, Testcontainers for repository queries.
 9. Update `docs/API.md` with request and response examples ([[api-contract-and-postman-docs]]).
 10. Report, as AGENTS.md asks: files added, files changed, endpoints added or changed, roles required, env vars changed, manual commands, risks or assumptions.

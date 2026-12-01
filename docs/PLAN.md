@@ -61,7 +61,7 @@ A note is an ordered list of **blocks**. The pastor writes blocks; the app decid
   "title": "Killing Giants",
   "sermonDate": "2026-09-13",
   "preacherName": "Pastor Joe Benecasa",
-  "coverImageUrl": "https://res.cloudinary.com/.../giants.jpg",
+  "coverImageUrl": "/api/notes/<id>/cover?v=<version>",
   "publishAt": "2026-09-13T09:00:00+02:00",
   "blocks": [
     { "id": "b1", "type": "SCRIPTURE",
@@ -132,7 +132,7 @@ Block types, based on the four sample notes:
 **Admin (ADMIN token)**
 - `GET /api/admin/notes?year=&month=`, `GET /api/admin/notes/{id}` (drafts included)
 - `POST /api/admin/notes`, `PUT /api/admin/notes/{id}`, `DELETE /api/admin/notes/{id}`
-- `POST /api/admin/notes/{id}/cover-image` (multipart → Cloudinary)
+- `POST /api/admin/notes/{id}/cover-image` (multipart → stored in PostgreSQL; Cloudinary was dropped on 2026-12-01)
 - `PATCH /api/admin/notes/{id}/publish` `{publishAt}` / `.../unpublish`
 - `GET /api/admin/visitors` (consented contacts) + `GET /api/admin/visitors/export.csv`
 - `GET /api/admin/deletion-requests?status=`, `PATCH /api/admin/deletion-requests/{id}/approve` (sets purge date to 30 days later)
