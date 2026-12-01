@@ -48,3 +48,30 @@ Certificates renew automatically (certbot's timer, already running for the other
   `:8099` port cannot forge them.
 * The direct `http://<VPS_IP>:8099` API stays open for the test APKs until store builds use
   `https://lighthousenapolifellowship.com` (then the port can be bound to 127.0.0.1).
+
+## Dashboard: dashboard.lighthousenapolifellowship.com
+
+The admin dashboard is served at `https://dashboard.lighthousenapolifellowship.com` by the same host Nginx,
+forwarding to the dashboard container (host port 8100). It calls the API at
+`https://lighthousenapolifellowship.com`: a page served over HTTPS may not call a plain-HTTP API.
+
+1. DNS (Hostinger): `A dashboard → 187.127.77.125`.
+2. GitHub repository variable `DASHBOARD_API_URL` = `https://lighthousenapolifellowship.com` (baked into the
+   dashboard at build time; the next deploy rebuilds it).
+3. On the VPS, as root:
+
+   ```sh
+   curl -fsSL https://raw.githubusercontent.com/AlphaNtihinduka/lighthouse-fellowship/main/deploy/nginx/dashboard.lighthousenapolifellowship.com.conf \
+     -o /etc/nginx/sites-available/dashboard.lighthousenapolifellowship.com
+   ln -s /etc/nginx/sites-available/dashboard.lighthousenapolifellowship.com /etc/nginx/sites-enabled/
+   nginx -t && systemctl reload nginx
+   certbot --nginx -d dashboard.lighthousenapolifellowship.com
+   ```
+
+4. Allow the new address to call the API: in `/opt/lighthouse-fellowship/.env` set
+   `CORS_ALLOWED_ORIGINS=https://dashboard.lighthousenapolifellowship.com,http://187.127.77.125:8100`
+   (the second one keeps the old address working until it is retired), then
+   `cd /opt/lighthouse-fellowship && docker compose up -d backend`.
+
+Later, `http://<VPS_IP>:8100` can be closed by binding the dashboard port to `127.0.0.1` in `docker-compose.yml`
+and removing it from `CORS_ALLOWED_ORIGINS`.

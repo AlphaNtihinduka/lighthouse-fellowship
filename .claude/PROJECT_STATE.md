@@ -64,6 +64,10 @@ V3 migration: role SUPER_ADMIN, `must_change_password`. Super admin from `.env` 
 
 V4: `sermon_note_cover` (bytea, one per note, cascade). `DatabaseCoverImageStorageService` replaces Cloudinary (dependency, config and env removed). `coverImageUrl` is now a path `/api/notes/{id}/cover?v=…`: public endpoint serves published notes only (immutable cache), admin endpoint serves drafts; the app prefixes its API address (`apiAssetUrl`), the dashboard fetches with the token (`useCoverImage`) and shrinks uploads to 1200 px. `eas.json`: `store-test` and `production` call `https://lighthousenapolifellowship.com` with cleartext off; only `preview` (test APK) keeps HTTP to the IP. iOS `usesNonExemptEncryption: false`.
 
+## Dashboard on its own subdomain: in progress (branch `dashboard-subdomain`)
+
+`https://dashboard.lighthousenapolifellowship.com` → host Nginx → dashboard container (8100); the dashboard calls `https://lighthousenapolifellowship.com` (repo variable `DASHBOARD_API_URL`). Needs the user's DNS record, the Nginx/certbot step and `CORS_ALLOWED_ORIGINS` in the VPS `.env` (`website-hosting.md`, "Dashboard"). `http://<VPS_IP>:8100` stays open until retired.
+
 ## Known gaps (not blocking)
 
 * No off-VPS Postgres backup yet (see runbook).
