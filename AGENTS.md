@@ -24,12 +24,13 @@ The product plan is `docs/PLAN.md`. Current status is `.claude/PROJECT_STATE.md`
 
 Only these roles exist for now:
 
-* ADMIN — signs in to the dashboard with email + password; writes, schedules and publishes notes; sees the consented visitor contact list
+* SUPER_ADMIN — one account whose email and password come from `.env` (`SUPER_ADMIN_*`); everything an ADMIN can do, plus creating, resetting and removing ADMIN accounts (added at the user's request, 2026-12-01)
+* ADMIN — created by the super admin with a temporary password that must be changed at first sign-in; signs in to the dashboard with email + password; writes, schedules and publishes notes; sees the consented visitor contact list
 * VISITOR — optional; signs in from the mobile app with an emailed 6-digit code (no password) to sync game progress and personal notes
 
 Anonymous use of the mobile app is the default and must always keep working without signing in.
 
-Do not add SECRETARY, MEDIA or other admin sub-roles until explicitly requested.
+There is no admin self-registration. Do not add SECRETARY, MEDIA or other admin sub-roles until explicitly requested.
 
 ## Hard Rules
 

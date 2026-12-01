@@ -35,7 +35,11 @@ public class GlobalExceptionHandler {
 
     private final Clock clock;
 
-    @ExceptionHandler({SermonNoteNotFoundException.class, TesterSignupNotFoundException.class})
+    @ExceptionHandler({
+            SermonNoteNotFoundException.class,
+            TesterSignupNotFoundException.class,
+            AdminUserNotFoundException.class
+    })
     public ResponseEntity<ApiErrorResponse> handleNotFound(RuntimeException exception, HttpServletRequest request) {
         return build(HttpStatus.NOT_FOUND, exception.getMessage(), request);
     }
@@ -47,6 +51,7 @@ public class GlobalExceptionHandler {
             CoverImageValidationException.class,
             NoteImportValidationException.class,
             TesterSignupValidationException.class,
+            AdminUserChangeNotAllowedException.class,
             InvalidNoteFilterException.class
     })
     public ResponseEntity<ApiErrorResponse> handleDomainValidation(RuntimeException exception, HttpServletRequest request) {
@@ -54,7 +59,7 @@ public class GlobalExceptionHandler {
         return build(HttpStatus.BAD_REQUEST, exception.getMessage(), request);
     }
 
-    @ExceptionHandler(DuplicateSermonDateException.class)
+    @ExceptionHandler({DuplicateSermonDateException.class, DuplicateAdminEmailException.class})
     public ResponseEntity<ApiErrorResponse> handleDuplicateSermonDate(RuntimeException exception, HttpServletRequest request) {
         return build(HttpStatus.CONFLICT, exception.getMessage(), request);
     }

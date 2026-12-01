@@ -4,6 +4,7 @@ import { ApiError } from './api/client'
 import { RequireAdmin } from './auth/RequireAdmin'
 import { AppLayout } from './components/AppLayout'
 import { AccountPage } from './pages/AccountPage'
+import { AdminsPage } from './pages/AdminsPage'
 import { ErrorPage } from './pages/ErrorPage'
 import { LoginPage } from './pages/LoginPage'
 import { NoteEditorPage } from './pages/NoteEditorPage'
@@ -25,6 +26,7 @@ export const routes: RouteObject[] = [
       { path: '/notes/new', element: <NoteEditorPage /> },
       { path: '/notes/:id', element: <NoteEditorPage /> },
       { path: '/testers', element: <TestersPage /> },
+      { path: '/admins', element: <AdminsPage /> },
       { path: '/account', element: <AccountPage /> },
       { path: '*', element: <Navigate to="/notes" replace /> },
     ],

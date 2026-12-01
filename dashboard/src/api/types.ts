@@ -17,11 +17,31 @@ export type ReflectionBlock = { id: string; type: 'REFLECTION'; prompt: string }
 
 export type NoteBlock = HeadingBlock | ScriptureBlock | ParagraphBlock | ListBlock | ReflectionBlock
 
+export type AdminRole = 'ADMIN' | 'SUPER_ADMIN'
+
 export type AdminAccount = {
   id: string
   email: string
   displayName: string
-  role: 'ADMIN'
+  role: AdminRole
+  // A temporary password from the super admin: the dashboard asks for a new one first.
+  mustChangePassword: boolean
+}
+
+// An admin account in the super admin's Admins list.
+export type AdminUser = {
+  id: string
+  email: string
+  displayName: string
+  role: AdminRole
+  mustChangePassword: boolean
+  createdAt: string
+}
+
+// Shown once, when an admin is created or their password is reset.
+export type TemporaryPassword = {
+  admin: AdminUser
+  temporaryPassword: string
 }
 
 export type AuthResponse = {

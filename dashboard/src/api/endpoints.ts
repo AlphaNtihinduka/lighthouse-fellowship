@@ -1,5 +1,15 @@
 import { apiRequest } from './client'
-import type { AdminAccount, AdminNote, AdminNoteSummary, AuthResponse, NoteImport, NoteInput, TesterSignup } from './types'
+import type {
+  AdminAccount,
+  AdminNote,
+  AdminNoteSummary,
+  AdminUser,
+  AuthResponse,
+  NoteImport,
+  NoteInput,
+  TemporaryPassword,
+  TesterSignup,
+} from './types'
 
 export const queryKeys = {
   account: ['admin-account'] as const,
@@ -7,6 +17,7 @@ export const queryKeys = {
   allNotes: ['admin-notes'] as const,
   note: (id: string) => ['admin-note', id] as const,
   testers: ['admin-testers'] as const,
+  admins: ['admin-admins'] as const,
 }
 
 export function login(email: string, password: string) {
@@ -95,4 +106,24 @@ export function setTesterInvited(id: string, invited: boolean) {
 
 export function deleteTester(id: string) {
   return apiRequest<void>(`/api/admin/testers/${encodeURIComponent(id)}`, { method: 'DELETE' })
+}
+
+// ---- Admin accounts (super admin only) ----
+
+export function listAdmins() {
+  return apiRequest<AdminUser[]>('/api/admin/admins')
+}
+
+export function createAdmin(email: string, displayName: string) {
+  return apiRequest<TemporaryPassword>('/api/admin/admins', { method: 'POST', body: { email, displayName } })
+}
+
+export function resetAdminPassword(id: string) {
+  return apiRequest<TemporaryPassword>(`/api/admin/admins/${encodeURIComponent(id)}/reset-password`, {
+    method: 'POST',
+  })
+}
+
+export function deleteAdmin(id: string) {
+  return apiRequest<void>(`/api/admin/admins/${encodeURIComponent(id)}`, { method: 'DELETE' })
 }
