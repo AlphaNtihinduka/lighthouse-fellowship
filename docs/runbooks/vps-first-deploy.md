@@ -25,6 +25,10 @@ chmod 600 .env
 * `POSTGRES_PASSWORD`, `JWT_ADMIN_SECRET`: `openssl rand -base64 48` each.
 * `ADMIN_SEED_EMAIL` / `ADMIN_SEED_PASSWORD`: the pastor's (or your) login; at least 12 characters.
 * `CLOUDINARY_URL`: from the Cloudinary console (*API environment variable*).
+* `ANTHROPIC_API_KEY` (optional, turns on *Import from paper*): platform.claude.com → API Keys → Create key,
+  with a monthly spend limit set under Limits. Add it to an existing server with
+  `nano /opt/lighthouse-fellowship/.env`, then `cd /opt/lighthouse-fellowship && docker compose up -d backend`.
+  Never paste the key into a chat, issue or commit.
 * `CORS_ALLOWED_ORIGINS=http://<VPS_IP>:8100` once the dashboard is deployed (phase 2); for now `http://localhost:5173` lets a local dashboard talk to the VPS API.
 
 Save a copy of this `.env` in a password manager. The VPS copy is the only other one.

@@ -23,6 +23,7 @@
 		<jjwt.version>0.12.7</jjwt.version>
 		<bucket4j.version>8.10.1</bucket4j.version>
 		<cloudinary.version>2.4.0</cloudinary.version>
+		<anthropic.version>3.15.0</anthropic.version>
 	</properties>
 
 	<dependencies>
@@ -89,6 +90,11 @@
 			<version>${cloudinary.version}</version>
 		</dependency>
 
+		<dependency>
+			<groupId>com.anthropic</groupId>
+			<artifactId>anthropic-java</artifactId>
+			<version>${anthropic.version}</version>
+		</dependency>
 		<dependency>
 			<groupId>org.projectlombok</groupId>
 			<artifactId>lombok</artifactId>

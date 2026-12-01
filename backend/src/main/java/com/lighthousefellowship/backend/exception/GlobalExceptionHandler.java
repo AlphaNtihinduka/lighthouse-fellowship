@@ -45,6 +45,7 @@ public class GlobalExceptionHandler {
             InvalidSermonDateException.class,
             SermonNoteNotPublishableException.class,
             CoverImageValidationException.class,
+            NoteImportValidationException.class,
             InvalidNoteFilterException.class
     })
     public ResponseEntity<ApiErrorResponse> handleDomainValidation(RuntimeException exception, HttpServletRequest request) {
@@ -90,6 +91,24 @@ public class GlobalExceptionHandler {
             HttpServletRequest request
     ) {
         log.error("Cover image upload failed on {}", request.getRequestURI(), exception);
+        return build(HttpStatus.BAD_GATEWAY, exception.getMessage(), request);
+    }
+
+    @ExceptionHandler(NoteImportUnavailableException.class)
+    public ResponseEntity<ApiErrorResponse> handleNoteImportUnavailable(
+            NoteImportUnavailableException exception,
+            HttpServletRequest request
+    ) {
+        log.warn("Note import unavailable on {}: {}", request.getRequestURI(), exception.getMessage());
+        return build(HttpStatus.SERVICE_UNAVAILABLE, exception.getMessage(), request);
+    }
+
+    @ExceptionHandler(NoteImportFailedException.class)
+    public ResponseEntity<ApiErrorResponse> handleNoteImportFailed(
+            NoteImportFailedException exception,
+            HttpServletRequest request
+    ) {
+        log.error("Note import failed on {}: {}", request.getRequestURI(), exception.getMessage(), exception.getCause());
         return build(HttpStatus.BAD_GATEWAY, exception.getMessage(), request);
     }
 

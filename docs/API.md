@@ -44,7 +44,8 @@ Every error has the same shape:
 | 409 | Another note already exists for that Sunday |
 | 413 | Uploaded file over 10 MB |
 | 429 | Too many attempts; `Retry-After` header gives the seconds to wait |
-| 502 | Cloudinary upload failed |
+| 502 | Cloudinary upload failed, or the import from paper could not read the sheet |
+| 503 | Import from paper is not set up (no `ANTHROPIC_API_KEY`) or the key was rejected |
 
 ## Sermon note content (`blocks`)
 
@@ -311,6 +312,44 @@ curl -X POST http://<VPS_IP>:8099/api/admin/notes/<id>/cover-image \
 
 Response: the full admin view with the new `coverImageUrl`.
 Errors: `400` (no file, not an image), `404`, `413` (over 10 MB), `502` (Cloudinary failed; try again).
+
+### `POST /api/admin/notes/import`
+
+Import from paper: reads photos or a PDF of a filled-in sermon sheet (front and back), including the
+handwritten answers in the blanks, and returns a draft. **Nothing is saved**: the dashboard opens the draft
+in the editor, the admin checks it and saves it with `POST /api/admin/notes`.
+
+`multipart/form-data` with 1 to 4 parts named `files`: JPEG, PNG or WebP photos (at most 5 MB each) or PDFs
+(checked by content). The whole request is at most 10 MB; the dashboard shrinks photos before uploading.
+The sheet is read by Claude on the server (`ANTHROPIC_API_KEY`); it takes up to a minute or two.
+
+```
+curl -X POST http://<VPS_IP>:8099/api/admin/notes/import   -H "Authorization: Bearer <token>" -F "files=@front.jpg" -F "files=@back.jpg"
+```
+
+Response `200`:
+
+```json
+{
+  "title": "Killing Giants",
+  "sermonDate": "2026-09-13",
+  "preacherName": "Pastor Joe Benecasa",
+  "blocks": [
+    { "id": "b-4k2m9x0q1z", "type": "PARAGRAPH", "align": "LEFT",
+      "segments": [{ "text": "David was " }, { "blankId": "k-7d1p0s8w2e", "answer": "not afraid" }] }
+  ],
+  "warnings": ["1 blank could not be read and is marked \"?\". Fill in the answer before publishing."]
+}
+```
+
+* `blocks` already pass the content rules; ids are new.
+* `sermonDate` is `null` when no date was printed or it is not a Sunday; `preacherName` is `null` when none
+  was printed. `title` may be empty.
+* `warnings` list what to check: unreadable blanks (answer `"?"`), a missing date or reference, an answer
+  longer than 3 words kept as text.
+
+Errors: `400` (no file, more than 4, not a photo or PDF, photo over 5 MB), `413` (request over 10 MB),
+`502` (the sheet could not be read; try again or with clearer photos), `503` (not set up on this server).
 
 ### `PATCH /api/admin/notes/{id}/publish`
 

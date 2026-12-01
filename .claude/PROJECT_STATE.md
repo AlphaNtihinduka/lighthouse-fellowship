@@ -49,6 +49,10 @@ Going to the Play Store first (personal Google Play account); Apple later. Done 
 
 Next: the user creates the app in Play Console, fills App content, uploads the first AAB by hand, adds testers. Then: Google service account for `eas submit`; start the 12-tester / 14-day closed test early (personal-account rule). Public release still needs the domain + HTTPS (`production` profile).
 
+## Import from paper: built (branch `note-import-from-paper`)
+
+New note → "Import from paper": photos or a PDF of a filled-in sheet go to `POST /api/admin/notes/import`; `ClaudePaperNoteReader` (anthropic-java, `claude-opus-5-5`, effort high, structured output `PaperNote`) reads it; `NoteImportServiceImpl` gives fresh ids, turns >3-word answers into text, marks unreadable blanks "?", and runs `NoteContentValidator`. Nothing is saved; the editor opens the draft with warnings. The dashboard shrinks photos in the browser (EXIF rotation applied, ≤2400 px JPEG). Needs `ANTHROPIC_API_KEY` in the VPS `.env` (503 without it). Not yet tried against the real API: first real run is with the user's key on the Killing Giants photos.
+
 ## Known gaps (not blocking)
 
 * No off-VPS Postgres backup yet (see runbook).

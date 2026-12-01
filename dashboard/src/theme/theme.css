@@ -143,6 +143,16 @@ a {
   color: var(--color-red-dark);
 }
 
+.alert--warning {
+  background: var(--color-yellow-soft);
+  color: var(--color-navy);
+}
+
+.alert--warning ul {
+  margin: 0.4em 0 0;
+  padding-left: 1.2em;
+}
+
 .alert--success {
   background: var(--color-success-soft);
   color: var(--color-success);
@@ -438,6 +448,14 @@ a {
   grid-template-columns: minmax(0, 1fr) 400px;
   gap: 2em;
   align-items: start;
+}
+
+.paper-import h2 {
+  margin-top: 0;
+}
+
+.paper-import p {
+  margin-top: 0;
 }
 
 .editor__main {

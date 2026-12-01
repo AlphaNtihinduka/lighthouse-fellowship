@@ -4,6 +4,8 @@ import com.lighthousefellowship.backend.dto.request.PublishSermonNoteRequestDTO;
 import com.lighthousefellowship.backend.dto.request.SermonNoteRequestDTO;
 import com.lighthousefellowship.backend.dto.response.AdminSermonNoteResponseDTO;
 import com.lighthousefellowship.backend.dto.response.AdminSermonNoteSummaryResponseDTO;
+import com.lighthousefellowship.backend.dto.response.NoteImportResponseDTO;
+import com.lighthousefellowship.backend.service.NoteImportService;
 import com.lighthousefellowship.backend.service.SermonNoteService;
 import com.lighthousefellowship.backend.service.support.AdminPrincipal;
 import jakarta.validation.Valid;
@@ -34,6 +36,7 @@ import java.util.UUID;
 public class AdminSermonNoteController {
 
     private final SermonNoteService sermonNoteService;
+    private final NoteImportService noteImportService;
 
     @GetMapping
     public ResponseEntity<List<AdminSermonNoteSummaryResponseDTO>> listNotes(
@@ -68,6 +71,13 @@ public class AdminSermonNoteController {
     public ResponseEntity<Void> deleteNote(@PathVariable UUID id) {
         sermonNoteService.deleteNote(id);
         return ResponseEntity.noContent().build();
+    }
+
+    // Import from paper: reads photos or a PDF of a filled-in sheet into a draft.
+    // Nothing is saved; the dashboard opens the draft in the editor for review.
+    @PostMapping(value = "/import", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public ResponseEntity<NoteImportResponseDTO> importFromPaper(@RequestPart("files") List<MultipartFile> files) {
+        return ResponseEntity.ok(noteImportService.importFromPaper(files));
     }
 
     @PostMapping(value = "/{id}/cover-image", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)

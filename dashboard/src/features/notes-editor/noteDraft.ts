@@ -1,4 +1,4 @@
-import type { AdminNote, BlockType, NoteBlock, NoteInput, Segment } from '../../api/types'
+import type { AdminNote, BlockType, NoteBlock, NoteImport, NoteInput, Segment } from '../../api/types'
 import { cleanSegments, ensureEditable, isBlank, isText, MAX_ANSWER_LENGTH, MAX_ANSWER_WORDS } from './segments'
 
 export const DEFAULT_PREACHER = 'Pastor Joe Benecasa'
@@ -80,6 +80,16 @@ export function draftFromNote(note: AdminNote): NoteDraft {
     sermonDate: note.sermonDate,
     preacherName: note.preacherName,
     blocks: note.blocks.map(mapLines(ensureEditable)),
+  }
+}
+
+// Import from paper → editor state. Missing date or preacher keep what the editor had.
+export function draftFromImport(imported: NoteImport, current: NoteDraft): NoteDraft {
+  return {
+    title: imported.title,
+    sermonDate: imported.sermonDate ?? current.sermonDate,
+    preacherName: imported.preacherName ?? current.preacherName,
+    blocks: imported.blocks.map(mapLines(ensureEditable)),
   }
 }
 
