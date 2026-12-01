@@ -1,5 +1,6 @@
 package com.lighthousefellowship.backend.config;
 
+import com.lighthousefellowship.backend.service.support.AdminPrincipal;
 import lombok.AllArgsConstructor;
 import org.springframework.boot.web.servlet.FilterRegistrationBean;
 import org.springframework.context.annotation.Bean;
@@ -50,6 +51,14 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.GET, "/api/notes", "/api/notes/*").permitAll()
                         // Tester sign-up form on the church website; rate limited per IP.
                         .requestMatchers(HttpMethod.POST, "/api/testers").permitAll()
+                        // Own account: also open to an admin who still has a temporary
+                        // password, so they can sign in and choose their own (AdminPrincipal).
+                        .requestMatchers(HttpMethod.GET, "/api/admin/account")
+                        .hasAnyRole("ADMIN", AdminPrincipal.PASSWORD_CHANGE_REQUIRED)
+                        .requestMatchers(HttpMethod.PATCH, "/api/admin/account/password")
+                        .hasAnyRole("ADMIN", AdminPrincipal.PASSWORD_CHANGE_REQUIRED)
+                        // Creating and removing admins: the super admin only.
+                        .requestMatchers("/api/admin/admins", "/api/admin/admins/**").hasRole("SUPER_ADMIN")
                         .requestMatchers("/api/admin/**").hasRole("ADMIN")
                         .anyRequest().denyAll()
                 )

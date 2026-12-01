@@ -23,7 +23,7 @@ chmod 600 .env
 ```
 
 * `POSTGRES_PASSWORD`, `JWT_ADMIN_SECRET`: `openssl rand -base64 48` each.
-* `ADMIN_SEED_EMAIL` / `ADMIN_SEED_PASSWORD`: the pastor's (or your) login; at least 12 characters.
+* `SUPER_ADMIN_EMAIL` / `SUPER_ADMIN_PASSWORD` / `SUPER_ADMIN_DISPLAY_NAME`: the super admin's login (at least 12 characters). The super admin adds the other admins in the dashboard (**Admins**). An older `.env` with `ADMIN_SEED_*` still works: that account becomes the super admin.
 * `CLOUDINARY_URL`: from the Cloudinary console (*API environment variable*).
 * `ANTHROPIC_API_KEY` (optional, turns on *Import from paper*): platform.claude.com → API Keys → Create key,
   with a monthly spend limit set under Limits. Add it to an existing server with
@@ -61,7 +61,7 @@ curl http://<VPS_IP>:8099/actuator/health          # {"status":"UP",...}
 curl http://<VPS_IP>:8100/healthz                  # ok (dashboard)
 curl -X POST http://<VPS_IP>:8099/api/auth/login \
   -H 'Content-Type: application/json' \
-  -d '{"email":"<ADMIN_SEED_EMAIL>","password":"<ADMIN_SEED_PASSWORD>"}'
+  -d '{"email":"<SUPER_ADMIN_EMAIL>","password":"<SUPER_ADMIN_PASSWORD>"}'
 ```
 
 Then change the seed password (`PATCH /api/admin/account/password`, see `docs/API.md`).

@@ -16,4 +16,6 @@ public class AdminAccountResponseDTO {
     private String email;
     private String displayName;
     private AdminRole role;
+    // The dashboard sends the admin straight to "choose a password" while this is true.
+    private boolean mustChangePassword;
 }

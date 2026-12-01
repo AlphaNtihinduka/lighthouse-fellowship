@@ -24,6 +24,12 @@ Rules:
 * `token_version`: incremented on password change (and on "log out everywhere" if added). The filter rejects an admin token whose `tv` claim does not match the stored value.
 * An invalid, expired or wrong-audience token must not break a public endpoint: the filter leaves the context unauthenticated and lets SecurityConfig decide, as in SponsorDirect's `JwtAuthenticationFilter`.
 
+## Admin roles
+
+* `SUPER_ADMIN`: one account from `.env` (`SUPER_ADMIN_*`, seeded or promoted by `AdminSeeder`, password never overwritten). Gets `ROLE_ADMIN` + `ROLE_SUPER_ADMIN`; only it may call `/api/admin/admins/**` (create, reset, remove admins). It cannot be reset or removed through the API.
+* `ADMIN`: created by the super admin with a random temporary password (returned once, only the hash stored) and `must_change_password = true`. While that flag is set, `AdminPrincipal` grants only `ROLE_PASSWORD_CHANGE_REQUIRED`, which SecurityConfig allows on `GET /api/admin/account` and `PATCH /api/admin/account/password` only. Changing the password clears the flag and bumps `token_version`.
+* No self-registration, ever.
+
 ## Public Endpoint Allowlist
 
 Only these are `permitAll`:

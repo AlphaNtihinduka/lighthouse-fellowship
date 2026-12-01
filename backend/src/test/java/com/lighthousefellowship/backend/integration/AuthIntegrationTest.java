@@ -55,11 +55,12 @@ class AuthIntegrationTest extends BaseIntegrationTest {
                 .andExpect(jsonPath("$.tokenType").value("Bearer"))
                 .andExpect(jsonPath("$.admin.email").value(SEED_ADMIN_EMAIL))
                 .andExpect(jsonPath("$.admin.displayName").value("Seed Admin"))
-                .andExpect(jsonPath("$.admin.role").value("ADMIN"))
+                .andExpect(jsonPath("$.admin.role").value("SUPER_ADMIN"))
                 .andExpect(jsonPath("$.expiresAt").value("2026-09-01T16:00:00Z"))
                 .andReturn().getResponse().getContentAsString();
 
-        assertThat(body).doesNotContainIgnoringCase("password");
+        // Neither the hash nor the password itself ("mustChangePassword" is just a flag).
+        assertThat(body).doesNotContainIgnoringCase("passwordHash").doesNotContain(SEED_ADMIN_PASSWORD);
         String token = jsonMapper.readTree(body).get("token").asString();
 
         mockMvc.perform(get("/api/admin/account").header("Authorization", "Bearer " + token))

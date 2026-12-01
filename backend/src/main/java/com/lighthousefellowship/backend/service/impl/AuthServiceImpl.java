@@ -91,6 +91,7 @@ public class AuthServiceImpl implements AuthService {
 
         adminUser.setPasswordHash(passwordEncoder.encode(request.getNewPassword()));
         adminUser.setTokenVersion(adminUser.getTokenVersion() + 1);
+        adminUser.setMustChangePassword(false);
         AdminUser saved = adminUserRepository.save(adminUser);
 
         log.info("Admin password changed adminId={}", saved.getId());
