@@ -66,6 +66,20 @@ export type NoteImport = {
   warnings: string[]
 }
 
+export type TesterPlatform = 'ANDROID' | 'IOS'
+
+// A sign-up from the public tester form (GET /api/admin/testers).
+export type TesterSignup = {
+  id: string
+  name: string | null
+  email: string
+  platform: TesterPlatform
+  consentAt: string
+  // When an admin added the email to the store's tester list; null = not yet.
+  invitedAt: string | null
+  createdAt: string
+}
+
 export type ApiErrorBody = {
   timestamp: string
   status: number

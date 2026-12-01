@@ -8,6 +8,7 @@ import { ErrorPage } from './pages/ErrorPage'
 import { LoginPage } from './pages/LoginPage'
 import { NoteEditorPage } from './pages/NoteEditorPage'
 import { NotesPage } from './pages/NotesPage'
+import { TestersPage } from './pages/TestersPage'
 
 export const routes: RouteObject[] = [
   { path: '/login', element: <LoginPage />, errorElement: <ErrorPage /> },
@@ -23,6 +24,7 @@ export const routes: RouteObject[] = [
       { path: '/notes', element: <NotesPage /> },
       { path: '/notes/new', element: <NoteEditorPage /> },
       { path: '/notes/:id', element: <NoteEditorPage /> },
+      { path: '/testers', element: <TestersPage /> },
       { path: '/account', element: <AccountPage /> },
       { path: '*', element: <Navigate to="/notes" replace /> },
     ],

@@ -23,6 +23,7 @@ import java.io.BufferedReader;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.InputStreamReader;
+import java.net.InetAddress;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.util.Locale;
@@ -32,7 +33,8 @@ import java.util.concurrent.ConcurrentHashMap;
 /**
  * Rate limits the endpoints where a guess is cheap for an attacker (rate-limiting-and-abuse-guard):
  * admin login per IP and, independently, per email, so rotating IPs still hits the
- * per-email bucket; and password change per IP. Phase 5 adds the visitor code endpoints.
+ * per-email bucket; password change per IP; and the public tester sign-up form per IP.
+ * Phase 5 adds the visitor code endpoints.
  * Public note reads are not limited: every phone in church reads on Sunday morning,
  * many of them behind one Wi-Fi IP.
  *
@@ -46,6 +48,7 @@ public class RateLimitingFilter extends OncePerRequestFilter {
 
     static final String LOGIN_PATH = "/api/auth/login";
     static final String CHANGE_PASSWORD_PATH = "/api/admin/account/password";
+    static final String TESTER_SIGNUP_PATH = "/api/testers";
 
     static final int LOGIN_IP_CAPACITY = 10;
     static final Duration LOGIN_IP_PERIOD = Duration.ofMinutes(1);
@@ -53,6 +56,8 @@ public class RateLimitingFilter extends OncePerRequestFilter {
     static final Duration LOGIN_EMAIL_PERIOD = Duration.ofMinutes(15);
     static final int CHANGE_PASSWORD_IP_CAPACITY = 10;
     static final Duration CHANGE_PASSWORD_IP_PERIOD = Duration.ofMinutes(15);
+    static final int TESTER_SIGNUP_IP_CAPACITY = 10;
+    static final Duration TESTER_SIGNUP_IP_PERIOD = Duration.ofHours(1);
 
     private final JsonMapper jsonMapper;
     private final boolean trustForwardedHeaders;
@@ -60,6 +65,7 @@ public class RateLimitingFilter extends OncePerRequestFilter {
     private final Map<String, Bucket> loginIpBuckets = new ConcurrentHashMap<>();
     private final Map<String, Bucket> loginEmailBuckets = new ConcurrentHashMap<>();
     private final Map<String, Bucket> changePasswordIpBuckets = new ConcurrentHashMap<>();
+    private final Map<String, Bucket> testerSignupIpBuckets = new ConcurrentHashMap<>();
 
     public RateLimitingFilter(
             JsonMapper jsonMapper,
@@ -82,6 +88,16 @@ public class RateLimitingFilter extends OncePerRequestFilter {
         if (isPatch && CHANGE_PASSWORD_PATH.equals(path)) {
             Bucket ipBucket = changePasswordIpBuckets.computeIfAbsent(clientIp(request),
                     key -> newBucket(CHANGE_PASSWORD_IP_CAPACITY, CHANGE_PASSWORD_IP_PERIOD));
+            if (!tryConsume(ipBucket, response, path, "ip")) {
+                return;
+            }
+            filterChain.doFilter(request, response);
+            return;
+        }
+
+        if (isPost && TESTER_SIGNUP_PATH.equals(path)) {
+            Bucket ipBucket = testerSignupIpBuckets.computeIfAbsent(clientIp(request),
+                    key -> newBucket(TESTER_SIGNUP_IP_CAPACITY, TESTER_SIGNUP_IP_PERIOD));
             if (!tryConsume(ipBucket, response, path, "ip")) {
                 return;
             }
@@ -113,21 +129,34 @@ public class RateLimitingFilter extends OncePerRequestFilter {
         filterChain.doFilter(cachedRequest, response);
     }
 
-    // Before phase 6 clients connect straight to the container and could forge these
-    // headers to pick their own bucket, so they are trusted only once the host Nginx
-    // sets them (app.rate-limit.trust-forwarded-headers=true).
+    // Requests through the host Nginx (lighthousenapolifellowship.com) arrive from the
+    // Docker bridge, so the real client is in the headers Nginx sets. The API port is
+    // also reachable directly (test builds), where a client could forge those headers to
+    // pick its own bucket; so they are trusted only when the feature is on
+    // (app.rate-limit.trust-forwarded-headers) AND the request comes from a private or
+    // loopback address, i.e. from Nginx on the same machine.
     private String clientIp(HttpServletRequest request) {
-        if (trustForwardedHeaders) {
-            String forwardedFor = request.getHeader("X-Forwarded-For");
-            if (forwardedFor != null && !forwardedFor.isBlank()) {
-                return forwardedFor.split(",")[0].strip();
-            }
+        String peer = request.getRemoteAddr();
+        if (trustForwardedHeaders && isProxyAddress(peer)) {
             String realIp = request.getHeader("X-Real-IP");
             if (realIp != null && !realIp.isBlank()) {
                 return realIp.strip();
             }
+            String forwardedFor = request.getHeader("X-Forwarded-For");
+            if (forwardedFor != null && !forwardedFor.isBlank()) {
+                return forwardedFor.split(",")[0].strip();
+            }
         }
-        return request.getRemoteAddr();
+        return peer;
+    }
+
+    private static boolean isProxyAddress(String address) {
+        try {
+            InetAddress inet = InetAddress.ofLiteral(address);
+            return inet.isLoopbackAddress() || inet.isSiteLocalAddress();
+        } catch (IllegalArgumentException exception) {
+            return false;
+        }
     }
 
     private String extractEmail(byte[] body) {

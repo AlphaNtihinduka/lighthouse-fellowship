@@ -35,7 +35,7 @@ public class GlobalExceptionHandler {
 
     private final Clock clock;
 
-    @ExceptionHandler(SermonNoteNotFoundException.class)
+    @ExceptionHandler({SermonNoteNotFoundException.class, TesterSignupNotFoundException.class})
     public ResponseEntity<ApiErrorResponse> handleNotFound(RuntimeException exception, HttpServletRequest request) {
         return build(HttpStatus.NOT_FOUND, exception.getMessage(), request);
     }
@@ -46,6 +46,7 @@ public class GlobalExceptionHandler {
             SermonNoteNotPublishableException.class,
             CoverImageValidationException.class,
             NoteImportValidationException.class,
+            TesterSignupValidationException.class,
             InvalidNoteFilterException.class
     })
     public ResponseEntity<ApiErrorResponse> handleDomainValidation(RuntimeException exception, HttpServletRequest request) {

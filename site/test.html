@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Become a tester · Lighthouse Fellowship</title>
+  <meta name="description" content="Sign up to test the Lighthouse Fellowship app before it is published.">
+  <link rel="icon" href="lighthouse.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header>
+    <div class="bar">
+      <a class="brand" href="./"><img src="lighthouse.svg" alt="">Lighthouse Fellowship</a>
+      <nav>
+        <a href="./">App</a>
+        <a href="test.html" aria-current="page">Become a tester</a>
+        <a href="support.html">Support</a>
+        <a href="privacy.html">Privacy</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <h1>Become a tester</h1>
+    <p class="lead">
+      Help us test the Lighthouse Fellowship app before it is published. Sign up below and we will send you an
+      invitation to install it from the Play Store (Android) or TestFlight (iPhone).
+    </p>
+
+    <form id="signup" class="card" novalidate>
+      <div class="field">
+        <label for="name">Your name <span class="hint" style="display:inline">(optional)</span></label>
+        <input id="name" name="name" type="text" maxlength="120" autocomplete="name">
+      </div>
+
+      <fieldset class="field">
+        <legend>Your phone</legend>
+        <div class="choices">
+          <label class="choice"><input type="radio" name="platform" value="ANDROID" required> Android</label>
+          <label class="choice"><input type="radio" name="platform" value="IOS"> iPhone</label>
+        </div>
+      </fieldset>
+
+      <div class="field">
+        <label for="email" id="email-label">Email</label>
+        <input id="email" name="email" type="email" maxlength="254" autocomplete="email" required>
+        <span class="hint" id="email-hint">
+          Use the email of the account on your phone: your Google account for the Play Store, or your Apple ID
+          for iPhone. The invitation only works for that account.
+        </span>
+      </div>
+
+      <!-- Honeypot: leave empty. Hidden from people; simple bots fill it in. -->
+      <div class="trap" aria-hidden="true">
+        <label for="website">Website</label>
+        <input id="website" name="website" type="text" tabindex="-1" autocomplete="off">
+      </div>
+
+      <div class="field">
+        <label class="consent">
+          <input id="consent" name="consent" type="checkbox" required>
+          <span>
+            I agree that Lighthouse Fellowship Napoli keeps my name and email to invite me to test the app.
+            They are seen only by the church's app admins, never shared, and deleted when testing ends.
+            See the <a href="privacy.html#testers">privacy policy</a>.
+          </span>
+        </label>
+      </div>
+
+      <button class="button" type="submit" id="submit">Sign up</button>
+      <div id="result" role="status" aria-live="polite"></div>
+    </form>
+
+    <p class="hint">
+      iPhone: testing on iPhone starts a little later than on Android. Sign up now and we will invite you as soon as
+      it is ready.
+    </p>
+  </main>
+
+  <footer>
+    <div class="bar">
+      Lighthouse Fellowship Napoli (ICF Napoli), Naples, Italy ·
+      <a href="mailto:info@lighthousefellowshipnapoli.org">info@lighthousefellowshipnapoli.org</a>
+    </div>
+  </footer>
+
+  <script>
+    // Posts to the app's API on the same site (POST /api/testers, docs/API.md).
+    const form = document.getElementById('signup')
+    const result = document.getElementById('result')
+    const submit = document.getElementById('submit')
+    const emailLabel = document.getElementById('email-label')
+
+    for (const radio of form.elements.platform) {
+      radio.addEventListener('change', () => {
+        emailLabel.textContent = radio.value === 'IOS' ? 'Apple ID email' : 'Google account email (Play Store)'
+      })
+    }
+
+    function show(message, ok) {
+      result.className = 'message ' + (ok ? 'message--ok' : 'message--error')
+      result.textContent = message
+    }
+
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault()
+      const platform = form.elements.platform.value
+      const email = form.elements.email.value.trim()
+      if (!platform) return show('Choose Android or iPhone.', false)
+      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return show('Enter a valid email address.', false)
+      if (!form.elements.consent.checked) return show('Tick the box to agree, so we can keep your email.', false)
+
+      submit.disabled = true
+      try {
+        const response = await fetch('/api/testers', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            name: form.elements.name.value.trim() || null,
+            email,
+            platform,
+            consent: true,
+            website: form.elements.website.value,
+          }),
+        })
+        if (response.ok) {
+          form.reset()
+          emailLabel.textContent = 'Email'
+          show('Thank you! We will send you an invitation to test the app.', true)
+        } else if (response.status === 429) {
+          show('Too many sign-ups from your network. Try again in an hour.', false)
+        } else {
+          const body = await response.json().catch(() => null)
+          show((body && body.message) || 'Something went wrong. Try again later.', false)
+        }
+      } catch {
+        show('Could not reach the server. Check your connection and try again.', false)
+      } finally {
+        submit.disabled = false
+      }
+    })
+  </script>
+</body>
+</html>

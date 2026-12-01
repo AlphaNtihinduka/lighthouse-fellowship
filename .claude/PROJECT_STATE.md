@@ -53,6 +53,10 @@ Next: the user creates the app in Play Console, fills App content, uploads the f
 
 New note → "Import from paper": photos or a PDF of a filled-in sheet go to `POST /api/admin/notes/import`; `ClaudePaperNoteReader` (anthropic-java, `claude-opus-5-5`, effort high, structured output `PaperNote`) reads it; `NoteImportServiceImpl` gives fresh ids, turns >3-word answers into text, marks unreadable blanks "?", and runs `NoteContentValidator`. Nothing is saved; the editor opens the draft with warnings. The dashboard shrinks photos in the browser (EXIF rotation applied, ≤2400 px JPEG). Needs `ANTHROPIC_API_KEY` in the VPS `.env` (503 without it). Not yet tried against the real API: first real run is with the user's key on the Killing Giants photos.
 
+## Tester sign-up and website: built, hosting pending (branch `tester-signup`)
+
+Public form `site/test.html` → `POST /api/testers` (public, 10/hour per IP, honeypot; AGENTS.md allowlist updated with the user's OK) → table `tester_signup` (V2: name optional, email, platform ANDROID/IOS, consent_at, invited_at). Dashboard **Testers** page: filter by device, copy new emails for Play Console / TestFlight, tick Invited, delete. Website `site/` (home, privacy, support, tester form) is static HTML. Hosting: `https://lighthousenapolifellowship.com` (the user's own domain, chosen 2026-12-01; contact email stays info@lighthousefellowshipnapoli.org). DNS is at Hostinger (parked: A `@` and `www` must point to the VPS IP, asked of the user). DNS done (A @ → VPS). The VPS host Nginx (Ubuntu, certbot) already owns 80/443, so the site is one more server block there (`deploy/nginx/lighthousenapolifellowship.com.conf`, root `/opt/lighthouse-fellowship/site` copied by each deploy, `/api/` → 127.0.0.1:8099); one-time setup by the user: `docs/runbooks/website-hosting.md`. Play closed-test steps: `docs/runbooks/play-store-internal-testing.md`.
+
 ## Known gaps (not blocking)
 
 * No off-VPS Postgres backup yet (see runbook).
@@ -73,4 +77,4 @@ New note → "Import from paper": photos or a PDF of a filled-in sheet go to `PO
 * Spring Boot 4 notes: Jackson 3 (`tools.jackson.*`; annotations are still `com.fasterxml.jackson.annotation`), Flyway via `spring-boot-starter-flyway`, Testcontainers 2 (`org.testcontainers.postgresql.PostgreSQLContainer`).
 * Delete my data: request in app → admin approves → purge 30 days after approval (ADR 0004).
 * VPS is shared with SponsorDirect and other apps. Taken ports (checked 2026-10-24): 8001, 8002 and every port from 8080 to 8098. 8094 is `attendance-domain`, 8095 an MT5 orchestrator on localhost. Ours: 8099 (API), 8100 (dashboard). Deploy dir `/opt/lighthouse-fellowship`.
-* The church owns `lighthousefellowshipnapoli.org` (contact info@); a subdomain of it is the natural home for the API with HTTPS (to confirm with the user). No domain set up for the app yet: test builds use HTTP to the VPS IP. Google Play account exists; Apple Developer account not yet. iPhone testing is via Expo Go only until then.
+* Website and future HTTPS API: `lighthousenapolifellowship.com` (DNS at Hostinger). The church's own site `lighthousefellowshipnapoli.org` (Wix) is separate; only its email info@ is used. No domain set up for the app yet: test builds use HTTP to the VPS IP. Google Play account exists; Apple Developer account not yet. iPhone testing is via Expo Go only until then.
