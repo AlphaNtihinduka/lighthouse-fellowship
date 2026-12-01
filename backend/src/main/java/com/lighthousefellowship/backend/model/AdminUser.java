@@ -43,6 +43,10 @@ public class AdminUser {
     @Column(nullable = false)
     private int tokenVersion;
 
+    // A temporary password set by the super admin; must be changed at first sign-in.
+    @Column(nullable = false)
+    private boolean mustChangePassword;
+
     @Column(nullable = false, updatable = false)
     private Instant createdAt;
 }

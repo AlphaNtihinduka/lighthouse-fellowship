@@ -3,7 +3,7 @@ import { render } from '@testing-library/react'
 import { createMemoryRouter, RouterProvider } from 'react-router'
 import { vi } from 'vitest'
 import { createQueryClient, routes } from '../routes'
-import type { AuthResponse } from '../api/types'
+import type { AdminAccount, AuthResponse } from '../api/types'
 import { AuthProvider } from '../auth/AuthProvider'
 import { tokenStorage } from '../auth/tokenStorage'
 
@@ -11,11 +11,17 @@ export const ADMIN_LOGIN: AuthResponse = {
   token: 'test-token',
   tokenType: 'Bearer',
   expiresAt: '2099-01-01T00:00:00Z',
-  admin: { id: 'admin-1', email: 'admin@example.com', displayName: 'Pastor Joe', role: 'ADMIN' },
+  admin: {
+    id: 'admin-1',
+    email: 'admin@example.com',
+    displayName: 'Pastor Joe',
+    role: 'ADMIN',
+    mustChangePassword: false,
+  },
 }
 
-export function signedIn() {
-  tokenStorage.save({ token: ADMIN_LOGIN.token, expiresAt: ADMIN_LOGIN.expiresAt, admin: ADMIN_LOGIN.admin })
+export function signedIn(admin: Partial<AdminAccount> = {}) {
+  tokenStorage.save({ token: ADMIN_LOGIN.token, expiresAt: ADMIN_LOGIN.expiresAt, admin: { ...ADMIN_LOGIN.admin, ...admin } })
 }
 
 type Handler = (url: URL, init: RequestInit) => { status: number; body?: unknown }

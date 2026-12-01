@@ -205,7 +205,8 @@ Errors: `400` (missing or invalid field, consent not given), `429`.
     "id": "bda4ba44-ad72-4d9f-822a-7aa1ef339baa",
     "email": "admin@example.com",
     "displayName": "Pastor Joe Benecasa",
-    "role": "ADMIN"
+    "role": "SUPER_ADMIN",
+    "mustChangePassword": false
   }
 }
 ```
@@ -214,7 +215,10 @@ Errors: `400` (missing or invalid field, consent not given), `429`.
 * Email is case-insensitive.
 * `401` with the same message (`"Invalid email or password"`) for an unknown email and a wrong password.
 * `429` after 10 attempts per minute from one IP, or 5 attempts per 15 minutes for one email.
-* There is no sign-up. The first admin is created from `ADMIN_SEED_*` env vars on startup.
+* There is no sign-up. The super admin is created (or promoted) from the `SUPER_ADMIN_*` env vars on startup (the older `ADMIN_SEED_*` names still work); the super admin creates the other admins.
+* `mustChangePassword: true` means the admin signed in with a temporary password. Until they change it
+  (`PATCH /api/admin/account/password`), every other `/api/admin/**` call answers `403`; only
+  `GET /api/admin/account` and the password change work.
 
 ---
 
@@ -227,8 +231,11 @@ Every `/api/admin/**` endpoint returns `401` without a valid admin token.
 The signed-in admin. The dashboard can call it on startup to check its stored token.
 
 ```json
-{ "id": "bda4ba44-…", "email": "admin@example.com", "displayName": "Pastor Joe Benecasa", "role": "ADMIN" }
+{ "id": "bda4ba44-…", "email": "admin@example.com", "displayName": "Pastor Joe Benecasa", "role": "ADMIN",
+  "mustChangePassword": false }
 ```
+
+`role` is `ADMIN` or `SUPER_ADMIN`.
 
 ### `PATCH /api/admin/account/password`
 
@@ -368,6 +375,22 @@ Response `200`:
 
 Errors: `400` (no file, more than 4, not a photo or PDF, photo over 5 MB), `413` (request over 10 MB),
 `502` (the sheet could not be read; try again or with clearer photos), `503` (not set up on this server).
+
+### Admin accounts (SUPER_ADMIN token)
+
+`403` for an ADMIN token.
+
+* `GET /api/admin/admins`: every admin, oldest first:
+  `[{ "id", "email", "displayName", "role", "mustChangePassword", "createdAt" }]`.
+* `POST /api/admin/admins` → `201`, body `{ "email": "maria@example.com", "displayName": "Maria" }`. Creates an
+  ADMIN with a random 16-character temporary password, returned **once**:
+  `{ "admin": { … }, "temporaryPassword": "Tmp7pass9word2xy" }`. Only its hash is stored. `409` if the email
+  already has an account.
+* `POST /api/admin/admins/{id}/reset-password`: a new temporary password (same answer shape), signs that admin
+  out everywhere, and they must change it at the next sign-in.
+* `DELETE /api/admin/admins/{id}` → `204`. Their notes stay.
+
+The super admin itself cannot be reset or removed here (`400`), and nobody can remove their own account.
 
 ### `GET /api/admin/testers`
 

@@ -57,6 +57,12 @@ New note → "Import from paper": photos or a PDF of a filled-in sheet go to `PO
 
 Public form `site/test.html` → `POST /api/testers` (public, 10/hour per IP, honeypot; AGENTS.md allowlist updated with the user's OK) → table `tester_signup` (V2: name optional, email, platform ANDROID/IOS, consent_at, invited_at). Dashboard **Testers** page: filter by device, copy new emails for Play Console / TestFlight, tick Invited, delete. Website `site/` (home, privacy, support, tester form) is static HTML. Hosting: `https://lighthousenapolifellowship.com` (the user's own domain, chosen 2026-12-01; contact email stays info@lighthousefellowshipnapoli.org). DNS is at Hostinger (parked: A `@` and `www` must point to the VPS IP, asked of the user). DNS done (A @ → VPS). The VPS host Nginx (Ubuntu, certbot) already owns 80/443, so the site is one more server block there (`deploy/nginx/lighthousenapolifellowship.com.conf`, root `/opt/lighthouse-fellowship/site` copied by each deploy, `/api/` → 127.0.0.1:8099); one-time setup by the user: `docs/runbooks/website-hosting.md`. Play closed-test steps: `docs/runbooks/play-store-internal-testing.md`.
 
+## Super admin and admin accounts: built (branch `super-admin`)
+
+V3 migration: role SUPER_ADMIN, `must_change_password`. Super admin from `.env` (`SUPER_ADMIN_*`, falls back to `ADMIN_SEED_*`, so the existing VPS admin becomes the super admin on the next start). Super admin creates admins (random temporary password shown once), resets passwords, removes admins (dashboard **Admins** page). A temporary password must be changed before anything else: enforced by authorities (`ROLE_PASSWORD_CHANGE_REQUIRED`) and by the dashboard's forced "choose a password" screen.
+
+Next requested by the user (2026-12-01): cover images stored in the database instead of Cloudinary; store builds pointed at `https://lighthousenapolifellowship.com`.
+
 ## Known gaps (not blocking)
 
 * No off-VPS Postgres backup yet (see runbook).
