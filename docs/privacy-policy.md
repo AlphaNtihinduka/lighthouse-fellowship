@@ -2,7 +2,7 @@
 
 _Last updated: 1 December 2026_
 
-This text is also published at https://app.lighthousefellowshipnapoli.org/privacy.html (`site/privacy.html`); keep the two in step.
+This text is also published at https://lighthousenapolifellowship.com/privacy.html (`site/privacy.html`); keep the two in step.
 
 This policy covers the **Lighthouse Fellowship** mobile app (Android and iOS), published for
 Lighthouse Fellowship Napoli (ICF Napoli), Naples, Italy ("we", "the church").

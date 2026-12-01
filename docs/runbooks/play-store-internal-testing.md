@@ -106,7 +106,7 @@ link. Unlike internal testing, closed testing goes through a Google review (usua
 
 ## Closed test, step by step (with the tester form)
 
-1. Share `https://app.lighthousefellowshipnapoli.org/test.html`. People sign up with their device and the
+1. Share `https://lighthousenapolifellowship.com/test.html`. People sign up with their device and the
    email of their Google account (Android) or Apple ID (iPhone).
 2. Dashboard → **Testers** → **Copy new Android emails**. In Play Console: **Test and release → Testing →
    Closed testing → Create track** (or the default "Alpha"), **Testers → Create email list**, paste, save.
@@ -114,7 +114,7 @@ link. Unlike internal testing, closed testing goes through a Google review (usua
 3. **Releases → Create new release**: add the latest `store-test` bundle from the app bundle library (no
    rebuild needed). **Countries/regions**: at least Italy.
 4. Everything under **App content** and the **Main store listing** must be complete (step 3 and 4 above), and
-   the privacy policy URL becomes `https://app.lighthousefellowshipnapoli.org/privacy.html`.
+   the privacy policy URL becomes `https://lighthousenapolifellowship.com/privacy.html`.
 5. **Publishing overview → Send changes for review**. Google's review takes about 1–3 days (longer for a new
    developer account). After approval, copy the closed track's **opt-in link** and send it to the testers.
 6. Keep **12 or more testers opted in for 14 days in a row**. Then **Dashboard → Apply for production**
