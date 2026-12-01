@@ -106,6 +106,17 @@ jobs:
 
             # Pinned to this commit's image, so a rollback is the same command with an older SHA.
             export BACKEND_IMAGE DASHBOARD_IMAGE
+
+            # Also record the pins in .env: a manual `docker compose up -d` (for example after
+            # editing .env) must start these same versions, not a stale local :latest.
+            for name in BACKEND_IMAGE DASHBOARD_IMAGE; do
+              value="${!name}"
+              if grep -q "^${name}=" .env; then
+                sed -i "s|^${name}=.*|${name}=${value}|" .env
+              else
+                echo "${name}=${value}" >> .env
+              fi
+            done
             docker compose pull
             docker compose up -d
             docker image prune -f

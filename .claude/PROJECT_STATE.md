@@ -68,6 +68,10 @@ V4: `sermon_note_cover` (bytea, one per note, cascade). `DatabaseCoverImageStora
 
 `https://dashboard.lighthousenapolifellowship.com` → host Nginx → dashboard container (8100); the dashboard calls `https://lighthousenapolifellowship.com` (repo variable `DASHBOARD_API_URL`). Needs the user's DNS record, the Nginx/certbot step and `CORS_ALLOWED_ORIGINS` in the VPS `.env` (`website-hosting.md`, "Dashboard"). `http://<VPS_IP>:8100` stays open until retired.
 
+## Incident 2026-12-01: backend down after a manual restart (fixed)
+
+`docker compose up -d backend` on the VPS started the stale local `:latest` image from `.env` (deploys pull only the SHA-pinned tag), which crashed on the V4 schema: API 502. Restored by re-running the latest Deploy. Fix: the deploy now writes the pinned `BACKEND_IMAGE`/`DASHBOARD_IMAGE` into the VPS `.env` (branch `pin-images-in-env`), so a manual restart runs the deployed version.
+
 ## Known gaps (not blocking)
 
 * No off-VPS Postgres backup yet (see runbook).
