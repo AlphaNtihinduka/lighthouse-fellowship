@@ -36,7 +36,7 @@ Route files compose feature components; logic lives in `src/features`. Pure logi
 ## API and Config
 
 * Base URL from `EXPO_PUBLIC_API_URL`. During testing it is plain HTTP to the VPS IP and port 8099; release builds must use HTTPS. Allow cleartext only in development/preview build profiles, never production.
-* `EXPO_PUBLIC_*` values are baked into the bundle and readable by anyone. No secrets in the app: no Cloudinary keys, no JWT secrets, no admin credentials.
+* `EXPO_PUBLIC_*` values are baked into the bundle and readable by anyone. No secrets in the app: no JWT secrets, no admin credentials.
 * Content types in `src/api/types.ts` mirror `docs/API.md` and PLAN §4 exactly (block union on `type`, segment union of text/blank).
 * All server data goes through TanStack Query; no ad-hoc fetch in components.
 
@@ -119,7 +119,7 @@ A serif for titles and headings, a readable sans serif for body, italics for scr
 
 * `development`: dev client, internal distribution, HTTP allowed.
 * `preview`: Android APK (`buildType: "apk"`) for installing on test phones; HTTP to the VPS IP allowed.
-* `store-test`: Play internal-testing bundle (AAB, `eas submit` track `internal`); still HTTP to the VPS IP until the domain exists. Runbook: `docs/runbooks/play-store-internal-testing.md`.
+* `store-test`: Play internal-testing bundle (AAB, `eas submit` track `internal`), `https://lighthousenapolifellowship.com`, no cleartext. Runbook: `docs/runbooks/play-store-internal-testing.md`.
 * `production`: store builds (AAB / iOS), HTTPS only, no cleartext.
 
 Each profile sets its own `EXPO_PUBLIC_API_URL` in `env`. iPhone testing uses Expo Go until the Apple Developer account exists. Release and store steps belong to phase 6; see [[docker-vps-deployment]] for the server side.

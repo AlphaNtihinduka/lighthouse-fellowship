@@ -1,6 +1,7 @@
 import { Image } from 'expo-image'
 import { router } from 'expo-router'
 import { Pressable, StyleSheet, Text, View } from 'react-native'
+import { apiAssetUrl } from '../api/client'
 import type { PublicNoteSummary } from '../api/types'
 import { sundayLabel } from '../features/archive/groupNotes'
 import { colors, fonts } from '../theme'
@@ -25,7 +26,7 @@ export function NoteCard({ note, size = 'row', caption, page }: Props) {
       style={({ pressed }) => [styles.card, large && styles.large, pressed && styles.pressed]}
     >
       {note.coverImageUrl ? (
-        <Image source={note.coverImageUrl} style={large ? styles.coverLarge : styles.cover} contentFit="cover" cachePolicy="disk" />
+        <Image source={apiAssetUrl(note.coverImageUrl)} style={large ? styles.coverLarge : styles.cover} contentFit="cover" cachePolicy="disk" />
       ) : (
         <View style={[large ? styles.coverLarge : styles.cover, styles.coverEmpty]} />
       )}

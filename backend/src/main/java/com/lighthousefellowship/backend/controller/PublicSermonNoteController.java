@@ -4,7 +4,9 @@ import com.lighthousefellowship.backend.dto.response.PublicSermonNoteResponseDTO
 import com.lighthousefellowship.backend.dto.response.PublicSermonNoteSummaryResponseDTO;
 import com.lighthousefellowship.backend.service.PublicSermonNoteService;
 import lombok.AllArgsConstructor;
+import com.lighthousefellowship.backend.service.support.CoverImage;
 import org.springframework.http.CacheControl;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -12,6 +14,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.time.Duration;
 import java.util.List;
 import java.util.UUID;
 
@@ -38,6 +41,17 @@ public class PublicSermonNoteController {
         return ResponseEntity.ok()
                 .cacheControl(CacheControl.noCache())
                 .body(publicSermonNoteService.getLatestNote());
+    }
+
+    // The URL carries a version (?v=), changed on every upload, so the image can be
+    // cached for good by phones and proxies.
+    @GetMapping("/{id}/cover")
+    public ResponseEntity<byte[]> getCover(@PathVariable UUID id) {
+        CoverImage cover = publicSermonNoteService.getPublishedCoverImage(id);
+        return ResponseEntity.ok()
+                .cacheControl(CacheControl.maxAge(Duration.ofDays(365)).cachePublic().immutable())
+                .contentType(MediaType.parseMediaType(cover.contentType()))
+                .body(cover.data());
     }
 
     @GetMapping("/{id}")

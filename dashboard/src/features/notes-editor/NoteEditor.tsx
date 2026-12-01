@@ -23,6 +23,7 @@ import {
 import { NotePreview } from './NotePreview'
 import { PaperImportField } from './PaperImportField'
 import { PublishPanel } from './PublishPanel'
+import { useCoverImage } from './useCoverImage'
 
 const BLOCK_TYPES: BlockType[] = ['HEADING', 'SCRIPTURE', 'PARAGRAPH', 'LIST', 'REFLECTION']
 
@@ -39,6 +40,7 @@ export function NoteEditor({ note: initialNote, initialDraft }: Props) {
   const navigate = useNavigate()
 
   const [note, setNote] = useState(initialNote)
+  const coverUrl = useCoverImage(note)
   const [draft, setDraft] = useState(initialDraft)
   const [savedSnapshot, setSavedSnapshot] = useState(() => (initialNote ? snapshot(initialDraft) : ''))
   const [problems, setProblems] = useState<DraftProblem[]>([])
@@ -213,7 +215,7 @@ export function NoteEditor({ note: initialNote, initialDraft }: Props) {
               ))}
             </div>
           </div>
-          <CoverImageField note={note} onSaved={applySaved} />
+          <CoverImageField note={note} coverUrl={coverUrl} onSaved={applySaved} />
         </section>
 
         <div className="block-list">
@@ -274,7 +276,7 @@ export function NoteEditor({ note: initialNote, initialDraft }: Props) {
           title={draft.title}
           preacherName={draft.preacherName || DEFAULT_PREACHER}
           sermonDate={draft.sermonDate}
-          coverImageUrl={note?.coverImageUrl ?? null}
+          coverImageUrl={coverUrl}
           blocks={draftToInput(draft).blocks}
         />
       </aside>

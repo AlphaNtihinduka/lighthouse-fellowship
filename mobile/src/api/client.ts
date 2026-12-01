@@ -4,6 +4,13 @@ import { knownBlocks, type PublicNote, type PublicNoteSummary } from './types'
 // secret. Plain HTTP to the VPS during testing, HTTPS at release.
 export const API_URL = (process.env.EXPO_PUBLIC_API_URL ?? 'http://localhost:8081').replace(/\/$/, '')
 
+// Cover images are served by the API itself (stored in its database), and the API sends
+// their path ("/api/notes/<id>/cover?v=…"), so the app adds its own API address. A full
+// URL is used as it is.
+export function apiAssetUrl(path: string): string {
+  return path.startsWith('/') ? `${API_URL}${path}` : path
+}
+
 export class ApiError extends Error {
   constructor(
     readonly status: number,

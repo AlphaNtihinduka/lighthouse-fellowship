@@ -32,7 +32,7 @@ The live dashboard is served over `http://<VPS_IP>:8100`, which browsers do not 
 * Base URL from `VITE_API_URL` (build-time; plain HTTP to the VPS IP during testing, HTTPS at release). Never put secrets in `VITE_*` variables; they ship to the browser.
 * One fetch wrapper in `src/api/client.ts` adds `Authorization: Bearer <token>`, parses `ApiErrorResponse`, and throws a typed error.
 * All server state goes through TanStack Query; mutations invalidate the matching query keys (`['admin-notes', year, month]`, `['admin-note', id]`).
-* Cover image upload is a multipart `POST /api/admin/notes/{id}/cover-image`; Cloudinary keys stay on the backend.
+* Cover image upload is a multipart `POST /api/admin/notes/{id}/cover-image`, shrunk in the browser first (`shrinkPhoto`, 1200 px); covers are stored in the database. Show them with `useCoverImage` (fetched with the admin token, since the public URL serves published notes only).
 
 ## Auth
 

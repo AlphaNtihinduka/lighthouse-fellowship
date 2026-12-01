@@ -86,15 +86,6 @@ public class GlobalExceptionHandler {
         return build(HttpStatus.BAD_REQUEST, exception.getMessage(), request);
     }
 
-    @ExceptionHandler(CoverImageUploadException.class)
-    public ResponseEntity<ApiErrorResponse> handleCoverImageUpload(
-            CoverImageUploadException exception,
-            HttpServletRequest request
-    ) {
-        log.error("Cover image upload failed on {}", request.getRequestURI(), exception);
-        return build(HttpStatus.BAD_GATEWAY, exception.getMessage(), request);
-    }
-
     @ExceptionHandler(NoteImportUnavailableException.class)
     public ResponseEntity<ApiErrorResponse> handleNoteImportUnavailable(
             NoteImportUnavailableException exception,

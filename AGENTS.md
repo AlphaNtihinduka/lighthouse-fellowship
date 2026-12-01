@@ -15,7 +15,7 @@ The product plan is `docs/PLAN.md`. Current status is `.claude/PROJECT_STATE.md`
 * Java 25 / Spring Boot 4, Maven wrapper
 * PostgreSQL 17, Spring Data JPA, Flyway
 * JWT authentication, BCrypt password hashing
-* Cloudinary for note cover images
+* Note cover images stored in PostgreSQL (`sermon_note_cover`), served by the API (no Cloudinary since 2026-12-01)
 * React + Vite + TypeScript (dashboard)
 * Expo + TypeScript, expo-router, react-native-reanimated, react-native-gesture-handler, TanStack Query (mobile)
 * Docker Compose on the shared SponsorDirect VPS, deployed by GitHub Actions over SSH

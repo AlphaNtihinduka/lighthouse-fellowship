@@ -60,6 +60,11 @@ export function unpublishNote(id: string) {
   return apiRequest<AdminNote>(`/api/admin/notes/${encodeURIComponent(id)}/unpublish`, { method: 'PATCH' })
 }
 
+// The cover of any note, drafts included (the public URL only serves published notes).
+export function getCoverImage(id: string) {
+  return apiRequest<Blob>(`/api/admin/notes/${encodeURIComponent(id)}/cover`, { blob: true })
+}
+
 export function uploadCoverImage(id: string, file: File) {
   const form = new FormData()
   form.append('file', file)

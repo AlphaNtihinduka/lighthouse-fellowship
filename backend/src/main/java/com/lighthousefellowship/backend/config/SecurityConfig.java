@@ -47,7 +47,7 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.GET, "/actuator/health", "/actuator/health/**").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/auth/login").permitAll()
                         // Published notes only; the service filters on publish_at.
-                        .requestMatchers(HttpMethod.GET, "/api/notes", "/api/notes/*").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/notes", "/api/notes/*", "/api/notes/*/cover").permitAll()
                         // Tester sign-up form on the church website; rate limited per IP.
                         .requestMatchers(HttpMethod.POST, "/api/testers").permitAll()
                         .requestMatchers("/api/admin/**").hasRole("ADMIN")

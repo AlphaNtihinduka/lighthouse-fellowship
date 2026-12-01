@@ -20,11 +20,14 @@
         "buildType": "app-bundle"
       },
       "env": {
-        "EXPO_PUBLIC_API_URL": "http://187.127.77.125:8099"
+        "EXPO_PUBLIC_API_URL": "https://lighthousenapolifellowship.com"
       }
     },
     "production": {
-      "autoIncrement": true
+      "autoIncrement": true,
+      "env": {
+        "EXPO_PUBLIC_API_URL": "https://lighthousenapolifellowship.com"
+      }
     }
   },
   "submit": {

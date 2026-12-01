@@ -5,7 +5,7 @@ description: Use when touching .env, .env.example, application.properties/yml, D
 
 ## Where secrets live
 
-* **Backend `.env` on the VPS** (next to `docker-compose.yml`, never committed): `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD`, `JWT_ADMIN_SECRET`, `JWT_ADMIN_EXPIRATION_MS`, `CLOUDINARY_URL`, `ADMIN_SEED_EMAIL`, `ADMIN_SEED_PASSWORD`, `ADMIN_SEED_DISPLAY_NAME`, `CORS_ALLOWED_ORIGINS`, `RATE_LIMIT_TRUST_FORWARDED_HEADERS`, `BACKEND_IMAGE` (all in the root `.env.example`). Phase 5 adds `JWT_VISITOR_SECRET` (a separate key, see [[lighthouse-auth-guardrails]]) and `RESEND_API_KEY` plus the sender address.
+* **Backend `.env` on the VPS** (next to `docker-compose.yml`, never committed): `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD`, `JWT_ADMIN_SECRET`, `JWT_ADMIN_EXPIRATION_MS`, `ADMIN_SEED_EMAIL`, `ADMIN_SEED_PASSWORD`, `ADMIN_SEED_DISPLAY_NAME`, `CORS_ALLOWED_ORIGINS`, `RATE_LIMIT_TRUST_FORWARDED_HEADERS`, `BACKEND_IMAGE` (all in the root `.env.example`). Phase 5 adds `JWT_VISITOR_SECRET` (a separate key, see [[lighthouse-auth-guardrails]]) and `RESEND_API_KEY` plus the sender address.
 * **GitHub Actions secrets:** `VPS_HOST`, `VPS_USER`, `VPS_SSH_KEY`, `DOCKER_USERNAME`, `DOCKER_PASSWORD`; plus the repository variable `DEPLOY_ENABLED=true`, which switches on `deploy.yml`.
 * **Mobile app:** no secrets at all. See below.
 * **Dashboard:** no secrets. Anything in a Vite `VITE_*` variable ends up in the public JS bundle; only the API base URL belongs there.
@@ -17,8 +17,8 @@ One environment and one developer; a single `.env` plus GitHub secrets is the ri
 Anything in the Expo app (JS bundle, `app.json`/`app.config`, `EXPO_PUBLIC_*` variables, `eas.json`) can be extracted from the installed app. So:
 
 * The only configuration the app gets is the public API base URL, `EXPO_PUBLIC_API_URL`.
-* No Cloudinary key, Resend key, JWT secret, admin credential, or any other key in mobile code or config. If a feature seems to need one, it goes through the backend.
-* Image uploads happen from the dashboard through the backend; the app only reads Cloudinary URLs.
+* No Resend key, JWT secret, admin credential, or any other key in mobile code or config. If a feature seems to need one, it goes through the backend.
+* Image uploads happen from the dashboard through the backend, which stores them in PostgreSQL; the app only reads `/api/notes/{id}/cover`.
 * The visitor token is stored with `expo-secure-store`, never `AsyncStorage` or a plain file.
 * Test builds may use `http://<VPS_IP>:8099`; release builds must use the HTTPS domain (phase 6). Keep the URL per EAS build profile, not hardcoded.
 

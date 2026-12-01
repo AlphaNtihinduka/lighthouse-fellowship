@@ -10,6 +10,8 @@ import com.lighthousefellowship.backend.service.SermonNoteService;
 import com.lighthousefellowship.backend.service.support.AdminPrincipal;
 import jakarta.validation.Valid;
 import lombok.AllArgsConstructor;
+import com.lighthousefellowship.backend.service.support.CoverImage;
+import org.springframework.http.CacheControl;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -86,6 +88,15 @@ public class AdminSermonNoteController {
             @RequestPart("file") MultipartFile file
     ) {
         return ResponseEntity.ok(sermonNoteService.uploadCoverImage(id, file));
+    }
+
+    @GetMapping("/{id}/cover")
+    public ResponseEntity<byte[]> getCover(@PathVariable UUID id) {
+        CoverImage cover = sermonNoteService.getCoverImage(id);
+        return ResponseEntity.ok()
+                .cacheControl(CacheControl.noStore())
+                .contentType(MediaType.parseMediaType(cover.contentType()))
+                .body(cover.data());
     }
 
     // Body is optional: no body or no publishAt means publish now.

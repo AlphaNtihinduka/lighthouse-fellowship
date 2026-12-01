@@ -3,6 +3,8 @@ package com.lighthousefellowship.backend.service;
 import com.lighthousefellowship.backend.dto.response.PublicSermonNoteResponseDTO;
 import com.lighthousefellowship.backend.dto.response.PublicSermonNoteSummaryResponseDTO;
 
+import com.lighthousefellowship.backend.service.support.CoverImage;
+
 import java.util.List;
 import java.util.UUID;
 
@@ -14,4 +16,7 @@ public interface PublicSermonNoteService {
     PublicSermonNoteResponseDTO getLatestNote();
 
     PublicSermonNoteResponseDTO getPublishedNote(UUID id);
+
+    // Published notes only, like every public read.
+    CoverImage getPublishedCoverImage(UUID id);
 }
