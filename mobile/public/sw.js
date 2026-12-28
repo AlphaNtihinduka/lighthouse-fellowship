@@ -7,11 +7,33 @@
 // * Published notes and cover pictures are saved as they are read, so notes opened once
 //   still open offline (the app also keeps its own copy, like on a phone).
 // * Nothing else is touched: other requests go to the network as usual.
-const VERSION = 'lighthouse-app-v1'
-const SHELL = ['/app/', '/app/manifest.json', '/app/icons/icon-192.png', '/app/icons/icon-512.png']
+const VERSION = 'lighthouse-app-v2'
+const SHELL = ['/app/', '/app/manifest.json']
+
+// Every script, font and image of this build, listed by the build in precache.json (the
+// names have content hashes). Saved up front: on the very first visit the browser fetches
+// them before this worker is in charge, and screens not opened yet load their own scripts
+// later, so without this they would be missing offline.
+async function saveAppFiles(cache) {
+  const list = await fetch('/app/precache.json', { cache: 'no-cache' })
+  if (!list.ok) return
+  const files = await list.json()
+  const missing = []
+  for (const file of files) {
+    if (!(await cache.match(file))) missing.push(file)
+  }
+  await cache.addAll(missing)
+}
 
 self.addEventListener('install', (event) => {
-  event.waitUntil(caches.open(VERSION).then((cache) => cache.addAll(SHELL)).then(() => self.skipWaiting()))
+  event.waitUntil(
+    (async () => {
+      const cache = await caches.open(VERSION)
+      await cache.addAll(SHELL)
+      await saveAppFiles(cache)
+      await self.skipWaiting()
+    })(),
+  )
 })
 
 self.addEventListener('activate', (event) => {
@@ -29,6 +51,8 @@ async function networkFirst(request, fallbackUrl) {
     const response = await fetch(request)
     if (response.ok) {
       cache.put(fallbackUrl ?? request, response.clone())
+      // A new deploy brings new script files: save them now, while online.
+      if (fallbackUrl) saveAppFiles(cache).catch(() => {})
       return response
     }
     // A deep link such as /app/note/<id> is not a file on the server: open the app shell,

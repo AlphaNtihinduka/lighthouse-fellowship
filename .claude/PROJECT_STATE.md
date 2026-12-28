@@ -72,6 +72,10 @@ V4: `sermon_note_cover` (bytea, one per note, cascade). `DatabaseCoverImageStora
 
 `docker compose up -d backend` on the VPS started the stale local `:latest` image from `.env` (deploys pull only the SHA-pinned tag), which crashed on the V4 schema: API 502. Restored by re-running the latest Deploy. Fix: the deploy now writes the pinned `BACKEND_IMAGE`/`DASHBOARD_IMAGE` into the VPS `.env` (branch `pin-images-in-env`), so a manual restart runs the deployed version.
 
+## Visitor web app (PWA): built, tested on a real Android phone (branch `visitor-pwa`)
+
+`npm run build:pwa` (mobile/) exports the Expo app for the web under `/app` (WEB_BASE_URL, phone builds unchanged), calling the API on its own address. Manifest + icons, iPhone home-screen tags, `public/sw.js` (app shell network-first; every file in the build's `precache.json` saved on install; note reads and covers cached). Deploy builds it and copies it to `site/app`; Nginx snippet `deploy/nginx/lighthouse-app.conf` (one-time include, `website-hosting.md`). Verified on the user's Infinix (Chrome): install prompt, home, note, tap and drag, page turn, full offline restart. Known: several open tabs share one stored cache, and a tab with no notes can overwrite it (seen only with many test tabs). Not yet checked on an iPhone.
+
 ## Known gaps (not blocking)
 
 * No off-VPS Postgres backup yet (see runbook).
