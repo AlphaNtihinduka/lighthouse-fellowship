@@ -75,3 +75,36 @@ forwarding to the dashboard container (host port 8100). It calls the API at
 
 Later, `http://<VPS_IP>:8100` can be closed by binding the dashboard port to `127.0.0.1` in `docker-compose.yml`
 and removing it from `CORS_ALLOWED_ORIGINS`.
+
+## Web app (PWA): lighthousenapolifellowship.com/app
+
+The visitor app also runs in the browser, installable from the home screen (Add to Home Screen on iPhone,
+Install app on Android). Every deploy builds it (`npm run build:pwa` in `mobile/`, output `mobile/dist`) and
+copies it to `/opt/lighthouse-fellowship/site/app`. It calls the API on its own address (`/api/…`), so no CORS
+setting is needed.
+
+One-time Nginx setup (as root on the VPS). The site's file was already changed by certbot, so it is not
+downloaded again: the snippet is added next to it, and one `include` line goes into each server block for the
+site.
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/AlphaNtihinduka/lighthouse-fellowship/main/deploy/nginx/lighthouse-app.conf \
+  -o /etc/nginx/snippets/lighthouse-app.conf
+sed -i '/server_name lighthousenapolifellowship.com www.lighthousenapolifellowship.com;/a\    include snippets/lighthouse-app.conf;' \
+  /etc/nginx/sites-available/lighthousenapolifellowship.com
+nginx -t
+```
+
+Only if `nginx -t` says "syntax is ok" and "test is successful":
+
+```sh
+systemctl reload nginx
+```
+
+If it fails, undo with
+`sed -i '/include snippets\/lighthouse-app.conf;/d' /etc/nginx/sites-available/lighthousenapolifellowship.com`
+and send the output.
+
+Without this step the app still opens at `/app/`; only a direct link to an inner screen (`/app/note/…`) would
+show "not found" on a first visit.
+

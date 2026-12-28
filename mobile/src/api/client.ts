@@ -1,7 +1,8 @@
 import { knownBlocks, type PublicNote, type PublicNoteSummary } from './types'
 
 // The only configuration the app has. Public by design (baked into the bundle); never a
-// secret. Plain HTTP to the VPS during testing, HTTPS at release.
+// secret. Plain HTTP to the VPS during testing, HTTPS at release. Empty in the web
+// version (PWA): it calls the API on the same address it is served from.
 export const API_URL = (process.env.EXPO_PUBLIC_API_URL ?? 'http://localhost:8081').replace(/\/$/, '')
 
 // Cover images are served by the API itself (stored in its database), and the API sends

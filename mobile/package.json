@@ -42,7 +42,8 @@
     "web": "expo start --web",
     "typecheck": "tsc --noEmit",
     "test": "jest",
-    "lint": "expo lint"
+    "lint": "expo lint",
+    "build:pwa": "node scripts/build-pwa.mjs"
   },
   "private": true,
   "jest": {
